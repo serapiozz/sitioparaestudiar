@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* Estilos específicos solo para el dashboard */
+    .dashboard-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 80px 40px;
+    }
+
+    .hero-section {
+        margin-bottom: 50px;
+    }
+
+    .hero-greeting {
+        font-family: 'Crimson Pro', serif;
+        font-size: 48px;
+        font-weight: 400;
+        margin-bottom: 8px;
+        color: #E8E8E8;
+        letter-spacing: -0.5px;
+    }
+
+    .hero-subtitle {
+        font-family: 'Crimson Pro', serif;
+        font-size: 18px;
+        color: #787774;
+        font-weight: 400;
+        margin-bottom: 0;
+    }
+
+    .stats-container {
+        margin-top: 48px;
+    }
+
+    .stats-title {
+        font-size: 14px;
+        color: #9B9B9B;
+        margin-bottom: 12px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .courses-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .course-stat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 8px;
+        border-bottom: 1px solid #2A2A2A;
+        transition: background 0.15s ease;
+        cursor: default;
+    }
+
+    .course-stat:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .course-stat:first-child {
+        border-top: 1px solid #2A2A2A;
+    }
+
+    .course-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .course-icon {
+        width: 22px;
+        height: 22px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        color: #191919;
+        flex-shrink: 0;
+    }
+
+    /* Colores pastel minimalistas */
+    .bg-red { background-color: #ffadad; }
+    .bg-purple { background-color: #d0bfff; }
+    .bg-green { background-color: #caffbf; }
+    .bg-blue { background-color: #a0c4ff; }
+    .bg-yellow { background-color: #ffd6a5; }
+    .bg-pink { background-color: #ffc6ff; }
+
+    .course-name {
+        font-size: 15px;
+        color: #D4D4D4;
+        font-weight: 400;
+    }
+
+    .course-time {
+        color: #787774;
+        font-family: 'Inter', sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .empty-state-icon {
+        font-size: 32px;
+        margin-bottom: 16px;
+        opacity: 0.2;
+        color: #787774;
+    }
+
+    .empty-state-text {
+        font-size: 15px;
+        color: #787774;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-wrapper {
+            padding: 60px 24px;
+        }
+
+        .hero-greeting {
+            font-size: 40px;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+        }
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <div class="hero-section">
+        <h1 class="hero-greeting">Bienvenido</h1>
+        <p class="hero-subtitle">¿Continuamos donde lo dejamos?</p>
+    </div>
+
+    <div class="stats-container">
+        <p class="stats-title">Tiempo de estudio</p>
+
+        {% if current_user.courses %}
+            <div class="courses-list">
+                {% for course in current_user.courses %}
+                    {% set colors = ['bg-red', 'bg-purple', 'bg-green', 'bg-blue', 'bg-yellow', 'bg-pink'] %}
+                    {% set color_class = colors[loop.index0 % 6] %}
+
+                    <div class="course-stat">
+                        <div class="course-left">
+                            <div class="course-icon {{ color_class }}">
+                                {{ course.name[0]|upper }}
+                            </div>
+                            <span class="course-name">{{ course.name }}</span>
+                        </div>
+
+                        <span class="course-time">
+                            {% set hrs = course.total_minutes // 60 %}
+                            {% set mins = course.total_minutes % 60 %}
+
+                            {% if hrs > 0 %}
+                                {{ hrs }}h {{ mins }}m
+                            {% else %}
+                                {{ mins }}m
+                            {% endif %}
+                        </span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <p class="empty-state-text">No tienes cursos registrados aún</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

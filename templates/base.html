@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus | {{ current_user.username }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #191919; /* Fondo Notion Dark */
+            --bg-sidebar: #202020;
+            --text-main: #D4D4D4;
+            --text-muted: #9B9B9B;
+            --accent: #E16259; /* Un tono rojizo/naranja suave tipo Notion */
+            --hover-item: #2C2C2C;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif; /* Inter para la interfaz */
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR (Barra Lateral) --- */
+        .sidebar {
+            width: 240px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 12px;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid #2F2F2F;
+            z-index: 100;
+        }
+
+        /* Perfil en Sidebar */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            margin-bottom: 24px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .user-profile:hover { background: var(--hover-item); }
+
+        .mini-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px; /* Cuadrado redondeado estilo Notion */
+            object-fit: cover;
+        }
+
+        .user-info { font-size: 13px; line-height: 1.2; }
+        .uni-tag { color: #d4a574; font-weight: 600; font-size: 11px; }
+        .user-handle { color: var(--text-muted); }
+
+        /* Menú Navegación */
+        .nav-section { margin-bottom: 24px; }
+
+        .nav-header {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 0 8px 6px;
+            text-transform: uppercase;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover {
+            background: var(--hover-item);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: #262626;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .nav-item i { width: 18px; text-align: center; font-size: 13px; }
+
+        /* Icono de cerrar sesión pequeño */
+        .logout-mini {
+            font-size: 11px;
+            color: #E16259;
+            margin-top: 4px;
+            display: block;
+            text-decoration: none;
+        }
+
+        /* --- CONTENIDO PRINCIPAL --- */
+        .main-content {
+            margin-left: 240px; /* Deja espacio para la sidebar */
+            flex: 1;
+            padding: 60px 80px; /* Mucho aire, como en tu diseño */
+            max-width: 900px; /* Para que el texto no se estire demasiado */
+            width: 100%;
+        }
+
+        /* Bloque para contenido específico de cada página */
+        .content-wrapper {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-item.active {
+        background: rgba(212, 165, 116, 0.1); /* Fondo sutil dorado */
+        color: #d4a574; /* Texto naranja/dorado */
+        font-weight: 600;
+        border-left: 3px solid #d4a574; /* Borde naranja a la izquierda */
+    }
+
+    .nav-item.active i {
+        color: #d4a574 !important; /* Forza el color del icono */
+    }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="user-profile">
+            <img src="{{ url_for('static', filename='profile_pics/' + current_user.profile_pic) }}" class="mini-avatar">
+            <div class="user-info">
+                <div><span class="uni-tag">{{ current_user.university }}</span> | {{ current_user.username }}</div>
+                <a href="{{ url_for('logout') }}" class="logout-mini">Cerrar Sesión</a>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-home"></i> Inicio
+            </a>
+
+            <a href="{{ url_for('timer') }}" class="nav-item {% if request.endpoint == 'timer' %}active{% endif %}">
+                <i class="fas fa-clock"></i> Temporizador
+            </a>
+
+            <a href="#" class="nav-item">
+                <i class="fas fa-user"></i> Mi Perfil (Beta)
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-header">Período 26-1</div>
+            <div class="nav-header">Cursos (BETA)</div>
+
+            {% for course in current_user.courses %}
+            <a href="#" class="nav-item">
+                <i class="fas fa-book-open" style="font-size: 11px;"></i> {{ course.name }}
+            </a>
+            {% endfor %}
+        </div>
+        <div class="advice">
+            <div class="nav-header">Las funciones en beta no estan disponibles </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+</html>

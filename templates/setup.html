@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configura tu Perfil</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #e8e8e8;
+        }
+
+        .setup-container {
+            background: rgba(28, 28, 28, 0.95);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        h1 { text-align: center; margin-bottom: 10px; color: #d4a574; }
+        p.subtitle { text-align: center; color: #999; margin-bottom: 30px; font-size: 1.1rem;}
+
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #b8b8b8; }
+
+        input[type="text"], input[type="url"], input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            background: rgba(40, 40, 40, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Crimson Pro', serif;
+            font-size: 16px;
+        }
+
+        input:focus { border-color: #d4a574; outline: none; }
+
+        .btn-save {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #d4a574 0%, #b88a5f 100%);
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-save:hover { transform: translateY(-2px); }
+
+        small { color: #666; font-size: 0.9em; display: block; margin-top: 5px;}
+    </style>
+</head>
+<body>
+
+    <div class="setup-container">
+        <h1>¡Bienvenido a bordo!</h1>
+        <p class="subtitle">Configura tu perfil para empezar a estudiar.</p>
+
+        <form method="POST" action="{{ url_for('setup') }}" enctype="multipart/form-data">
+
+            <div class="input-group">
+                <label>Universidad (Coloca las siglas)</label>
+                <input type="text" name="university" placeholder="Ej: UNMSM, UNI, PUCP" required>
+            </div>
+
+            <div class="input-group">
+                <label>Tus Cursos (separados por comas)</label>
+                <input type="text" name="courses" placeholder="Macroeconomía, Finanzas, Cálculo..." required>
+                <small>Crearemos un timer Pomodoro para cada uno.</small>
+            </div>
+
+            <div class="input-group">
+                <label>Foto de Perfil</label>
+                <input type="file" name="profile_pic" accept="image/*">
+            </div>
+
+            <div class="input-group">
+                <label>Enlace Spotify (Opcional)</label>
+                <input type="url" name="spotify" placeholder="https://open.spotify.com/user/...">
+            </div>
+
+            <div class="input-group">
+                <label>Instagram (Opcional)</label>
+                <input type="text" name="instagram" placeholder="@usuario">
+            </div>
+
+            <button type="submit" class="btn-save">Guardar y Empezar</button>
+        </form>
+    </div>
+
+</body>
+</html>

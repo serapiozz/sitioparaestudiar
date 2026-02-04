@@ -1,0 +1,525 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- CONTENEDOR PRINCIPAL CENTRADO --- */
+    .timer-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        min-height: 80vh;
+        padding-top: 60px;
+        width: 100%;
+        padding-left: 125px;
+    }
+
+    .timer-container {
+        width: 100%;
+        max-width: 700px;
+    }
+
+    /* --- DISPLAY SUPERIOR --- */
+    .main-display-wrapper {
+        text-align: center;
+        margin-bottom: 70px;
+        position: relative;
+    }
+
+    .big-timer {
+        font-family: 'Inter', sans-serif;
+        font-variant-numeric: tabular-nums;
+        font-size: 120px;
+        font-weight: 300;
+        color: #E8E8E8;
+        line-height: 1;
+        transition: color 0.5s ease;
+        margin-bottom: 16px;
+        letter-spacing: -2px;
+    }
+
+    .big-timer.target-reached {
+        color: #d4a574;
+        text-shadow: 0 0 30px rgba(212, 165, 116, 0.5);
+        animation: glow 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+        from {
+            text-shadow: 0 0 20px rgba(212, 165, 116, 0.5),
+                         0 0 30px rgba(212, 165, 116, 0.3);
+        }
+        to {
+            text-shadow: 0 0 30px rgba(212, 165, 116, 0.8),
+                         0 0 40px rgba(212, 165, 116, 0.5);
+        }
+    }
+
+    .active-course-label {
+        color: #787774;
+        font-size: 15px;
+        font-weight: 400;
+        margin-bottom: 30px;
+        height: 20px;
+    }
+
+    /* --- INPUT DE META ESTILIZADO --- */
+    .target-setter-box {
+        background: transparent;
+        border: 1px solid #2A2A2A;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 14px;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+    .target-setter-box:hover {
+        background: rgba(255, 255, 255, 0.02);
+        border-color: #3A3A3A;
+    }
+
+    .target-text {
+        color: #787774;
+        font-size: 13px;
+        font-weight: 400;
+    }
+
+    /* Ocultar las flechas del input number por defecto */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+
+    .target-input {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid #3A3A3A;
+        color: #D4D4D4;
+        font-family: 'Inter', sans-serif;
+        width: 35px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 500;
+        padding-bottom: 2px;
+    }
+    .target-input:focus { outline: none; border-color: #787774; }
+
+    /* --- LISTA DE CURSOS --- */
+    .courses-header {
+        text-align: left;
+        padding-bottom: 8px;
+        margin-bottom: 16px;
+    }
+
+    .courses-header h3 {
+        font-family: 'Crimson Pro', serif;
+        font-size: 14px;
+        color: #9B9B9B;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .course-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 8px;
+        border-bottom: 1px solid #2A2A2A;
+        transition: background 0.15s ease;
+        margin-bottom: 0;
+    }
+
+    .course-item:first-child {
+        border-top: 1px solid #2A2A2A;
+    }
+
+    .course-item:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .course-item.active-row {
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom-color: #3A3A3A;
+    }
+
+    .course-item.active-row:first-child {
+        border-top-color: #3A3A3A;
+    }
+
+    /* Indicador animado */
+    .recording-dot {
+        width: 6px;
+        height: 6px;
+        background-color: #E16259;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+        opacity: 0;
+    }
+    .active-row .recording-dot {
+        opacity: 1;
+        animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.4; }
+        100% { opacity: 1; }
+    }
+
+    .play-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        margin-right: 12px;
+        color: #191919;
+        transition: all 0.2s;
+        font-size: 12px;
+    }
+    .play-btn:hover {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+
+    /* Colores pastel */
+    .bg-red { background-color: #ffadad; }
+    .bg-purple { background-color: #d0bfff; }
+    .bg-green { background-color: #caffbf; }
+    .bg-blue { background-color: #a0c4ff; }
+
+    .course-info {
+        flex: 1;
+        text-align: left;
+    }
+    .course-name {
+        font-size: 15px;
+        font-weight: 400;
+        color: #D4D4D4;
+        display: block;
+        margin-bottom: 0;
+    }
+    .course-total {
+        font-size: 13px;
+        color: #787774;
+        font-family: 'Inter', sans-serif;
+        margin-top: 2px;
+        display: block;
+    }
+
+    /* Botón Terminar sutil */
+    .btn-stop {
+        display: none;
+        background: transparent;
+        border: 1px solid #2A2A2A;
+        color: #787774;
+        padding: 4px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: all 0.15s;
+    }
+    .btn-stop:hover {
+        background: rgba(225, 98, 89, 0.1);
+        color: #E16259;
+        border-color: #E16259;
+    }
+
+    /* Toast mejorado */
+    .toast-notification {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #d4a574 0%, #b88a5f 100%);
+        color: #0f0f0f;
+        padding: 16px 32px;
+        border-radius: 50px;
+        font-weight: 600;
+        box-shadow: 0 10px 40px rgba(212, 165, 116, 0.4),
+                    0 0 0 1px rgba(255, 255, 255, 0.1);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.5s ease;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 1000;
+        font-size: 15px;
+    }
+
+    .toast-notification.show {
+        opacity: 1;
+        bottom: 50px;
+        animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(-50%) rotate(0deg); }
+        25% { transform: translateX(-50%) rotate(-2deg); }
+        75% { transform: translateX(-50%) rotate(2deg); }
+    }
+
+    /* Responsive - Quitar compensación en móviles */
+    @media (max-width: 768px) {
+        .timer-wrapper {
+            padding-left: 0;
+            padding-top: 40px;
+        }
+
+        .big-timer {
+            font-size: 90px;
+        }
+    }
+</style>
+
+<div class="timer-wrapper">
+    <div class="timer-container">
+
+        <div class="main-display-wrapper">
+            <div class="big-timer" id="mainDisplay">00:00</div>
+
+            <div class="active-course-label" id="activeLabel">
+                Selecciona un curso
+            </div>
+
+            <div class="target-setter-box">
+                <i class="fas fa-bell" style="color: #787774; font-size: 11px;"></i>
+                <span class="target-text">Avisar a los</span>
+                <input type="number" id="targetInput" class="target-input" value="{{ current_user.settings_focus_minutes }}" min="1" onchange="savePreference()">
+                <span class="target-text">mins</span>
+            </div>
+        </div>
+
+        <div class="courses-header">
+            <h3>Tus Cursos</h3>
+        </div>
+
+        <div class="course-list">
+            {% for course in current_user.courses %}
+            {% set colors = ['bg-red', 'bg-purple', 'bg-green', 'bg-blue'] %}
+            {% set color_class = colors[course.id % 4] %}
+
+            <div class="course-item" id="row-{{ course.id }}">
+                <button class="play-btn {{ color_class }}" onclick="toggleCourse({{ course.id }}, '{{ course.name }}')">
+                    <i class="fas fa-play" id="icon-{{ course.id }}"></i>
+                </button>
+
+                <div class="course-info">
+                    <span class="course-name">
+                        <span class="recording-dot"></span> {{ course.name }}
+                    </span>
+                    <span class="course-total">Acumulado: <span id="total-{{ course.id }}">{{ course.total_minutes }}</span> mins</span>
+                </div>
+
+                <button class="btn-stop" id="stop-btn-{{ course.id }}" onclick="stopAndSave({{ course.id }})">
+                    Terminar
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<div class="toast-notification" id="toast">
+    <i class="fas fa-bell"></i>
+    <span>¡Tiempo completado!</span>
+</div>
+
+<audio id="alarmSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+<script>
+    let activeTimer = null;
+    let activeCourseId = null;
+    let elapsedSeconds = 0;
+    let targetSeconds = 0;
+    let isRunning = false;
+
+    const mainDisplay = document.getElementById('mainDisplay');
+    const activeLabel = document.getElementById('activeLabel');
+    const toast = document.getElementById('toast');
+    const targetInput = document.getElementById('targetInput');
+    const alarmSound = document.getElementById('alarmSound');
+
+    // Habilitar el audio con la primera interacción del usuario
+    let audioEnabled = false;
+    function enableAudio() {
+        if (!audioEnabled) {
+            alarmSound.load();
+            audioEnabled = true;
+            console.log("Audio habilitado");
+        }
+    }
+
+    // Escuchar cualquier click para habilitar audio
+    document.addEventListener('click', enableAudio, { once: true });
+
+    updateTargetSeconds();
+
+    function updateTargetSeconds() {
+        targetSeconds = parseInt(targetInput.value) * 60;
+    }
+
+    function savePreference() {
+        updateTargetSeconds();
+        fetch('/update_settings', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ target_minutes: targetInput.value })
+        });
+    }
+
+    function formatTime(totalSeconds) {
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+
+        if (h > 0) return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function toggleCourse(courseId, courseName) {
+        if (activeCourseId === courseId) {
+            isRunning ? pauseTimer(courseId) : resumeTimer(courseId);
+            return;
+        }
+
+        if (activeCourseId !== null) stopAndSave(activeCourseId, false);
+
+        resetUI();
+        activeCourseId = courseId;
+        elapsedSeconds = 0;
+        isRunning = true;
+
+        activeLabel.textContent = "Estudiando: " + courseName;
+        document.getElementById(`row-${courseId}`).classList.add('active-row');
+        document.getElementById(`stop-btn-${courseId}`).style.display = 'block';
+
+        let icon = document.getElementById(`icon-${courseId}`);
+        icon.classList.remove('fa-play');
+        icon.classList.add('fa-pause');
+
+        startInterval();
+    }
+
+    function startInterval() {
+        if (activeTimer) clearInterval(activeTimer);
+
+        activeTimer = setInterval(() => {
+            elapsedSeconds++;
+            mainDisplay.textContent = formatTime(elapsedSeconds);
+            document.title = formatTime(elapsedSeconds) + " - Focus";
+
+            // ALARMA
+            if (elapsedSeconds === targetSeconds) {
+                triggerAlarm();
+            }
+
+        }, 1000);
+    }
+
+    function triggerAlarm() {
+        // 1. Visual
+        mainDisplay.classList.add('target-reached');
+        toast.classList.add('show');
+        setTimeout(() => { toast.classList.remove('show'); }, 5000);
+
+        // 2. Auditiva mejorada
+        // Intentar reproducir el sonido
+        alarmSound.currentTime = 0;
+        const playPromise = alarmSound.play();
+
+        if (playPromise !== undefined) {
+            playPromise
+                .then(() => {
+                    // Sonido iniciado correctamente
+                    console.log("Alarma sonando");
+                    // Detener después de 5 segundos
+                    setTimeout(() => {
+                        alarmSound.pause();
+                        alarmSound.currentTime = 0;
+                    }, 5000);
+                })
+                .catch(error => {
+                    // Si falla (por política de autoplay del navegador)
+                    console.log("No se pudo reproducir automáticamente. Requiere interacción del usuario.");
+                    // Vibración como alternativa (si está disponible)
+                    if ('vibrate' in navigator) {
+                        navigator.vibrate([200, 100, 200, 100, 200]);
+                    }
+                });
+        }
+    }
+
+    function pauseTimer(courseId) {
+        isRunning = false;
+        clearInterval(activeTimer);
+        document.getElementById(`icon-${courseId}`).classList.replace('fa-pause', 'fa-play');
+        activeLabel.textContent = "En pausa";
+        document.title = "Pausa - Focus";
+    }
+
+    function resumeTimer(courseId) {
+        isRunning = true;
+        document.getElementById(`icon-${courseId}`).classList.replace('fa-play', 'fa-pause');
+        activeLabel.textContent = "Estudiando...";
+        startInterval();
+    }
+
+    function stopAndSave(courseId, reload = true) {
+        clearInterval(activeTimer);
+        isRunning = false;
+
+        let minutesStudied = Math.floor(elapsedSeconds / 60);
+
+        if (minutesStudied < 1 && elapsedSeconds < 60) {
+            if(reload) {
+                resetUI();
+                mainDisplay.textContent = "00:00";
+                alert("Sesión muy corta (<1 min), no se guardó.");
+            }
+            return;
+        }
+
+        fetch('/update_time', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ course_id: courseId, minutes: minutesStudied }),
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                let totalSpan = document.getElementById(`total-${courseId}`);
+                if(totalSpan) totalSpan.textContent = data.new_total;
+
+                if (reload) {
+                    resetUI();
+                    mainDisplay.textContent = "00:00";
+                    mainDisplay.classList.remove('target-reached');
+                }
+            }
+        });
+    }
+
+    function resetUI() {
+        document.querySelectorAll('.course-item').forEach(el => el.classList.remove('active-row'));
+        document.querySelectorAll('.play-btn i').forEach(el => el.classList.replace('fa-pause', 'fa-play'));
+        document.querySelectorAll('.btn-stop').forEach(el => el.style.display = 'none');
+
+        mainDisplay.classList.remove('target-reached');
+        activeLabel.textContent = "Selecciona un curso";
+        activeCourseId = null;
+        document.title = "Focus";
+    }
+</script>
+{% endblock %}
