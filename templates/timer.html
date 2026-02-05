@@ -426,6 +426,51 @@
             }
 
         }, 1000);
+        // 1. En la función 'toggleCourse', guardamos el nombre de la actividad
+        let currentActivityName = "";
+
+        function toggleCourse(courseId, courseName) {
+            // ... tu lógica existente ...
+            currentActivityName = "Estudiando " + courseName; // Guardamos "Estudiando Finanzas"
+            // ...
+            sendHeartbeat(); // Enviamos estado inmediato
+        }
+
+        function pauseTimer(courseId) {
+            // ... tu lógica existente ...
+            currentActivityName = "En pausa (" + activeLabel.textContent.replace("Estudiando: ", "") + ")";
+            sendHeartbeat();
+        }
+
+        // 2. Nueva función para enviar señal al servidor
+        function sendHeartbeat() {
+            if(!currentActivityName) return;
+
+            fetch('/update_status', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ activity: currentActivityName })
+            });
+        }
+
+        // 3. Modifica startInterval para enviar señal cada 60 segundos
+        function startInterval() {
+            if (activeTimer) clearInterval(activeTimer);
+
+            // Enviar señal inicial
+            sendHeartbeat();
+
+            activeTimer = setInterval(() => {
+                elapsedSeconds++;
+                // ... (tu lógica de display y alarma) ...
+
+                // CADA 30 SEGUNDOS: Avisar que sigo vivo y estudiando
+                if(elapsedSeconds % 30 === 0) {
+                    sendHeartbeat();
+                }
+
+            }, 1000);
+        }
     }
 
     function triggerAlarm() {

@@ -3,182 +3,227 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Focus | {{ current_user.username }}</title>
+    <title>Maomao | {{ current_user.username }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 
     <style>
+        /* ... (TUS ESTILOS CSS ANTERIORES SE MANTIENEN IGUAL) ... */
         :root {
-            --bg-body: #191919; /* Fondo Notion Dark */
-            --bg-sidebar: #202020;
-            --text-main: #D4D4D4;
-            --text-muted: #9B9B9B;
-            --accent: #E16259; /* Un tono rojizo/naranja suave tipo Notion */
-            --hover-item: #2C2C2C;
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-tertiary: #1a1a1a;
+            --text-primary: #E8E8E8;
+            --text-secondary: #9B9B9B;
+            --text-muted: #6B6B6B;
+            --accent-green: #3dd68c;
+            --accent-green-dim: #2a9d64;
+            --border-subtle: #252525;
+            --hover-bg: rgba(255, 255, 255, 0.03);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Inter', sans-serif; /* Inter para la interfaz */
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* --- SIDEBAR (Barra Lateral) --- */
-        .sidebar {
-            width: 240px;
-            background-color: var(--bg-sidebar);
-            display: flex;
-            flex-direction: column;
-            padding: 20px 12px;
-            position: fixed;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            display: grid;
+            grid-template-columns: 240px 1fr 280px;
             height: 100vh;
-            border-right: 1px solid #2F2F2F;
-            z-index: 100;
+            overflow: hidden;
         }
 
-        /* Perfil en Sidebar */
-        .user-profile {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px;
-            margin-bottom: 24px;
-            cursor: pointer;
-            border-radius: 6px;
-            transition: background 0.2s;
+        /* --- BARRA IZQUIERDA --- */
+        .sidebar-left {
+            background-color: var(--bg-secondary);
+            display: flex; flex-direction: column;
+            padding: 20px 0;
+            border-right: 1px solid var(--border-subtle);
         }
 
-        .user-profile:hover { background: var(--hover-item); }
-
-        .mini-avatar {
-            width: 28px;
-            height: 28px;
-            border-radius: 4px; /* Cuadrado redondeado estilo Notion */
-            object-fit: cover;
+        .logo-section {
+            padding: 0 24px 24px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 20px;
         }
 
-        .user-info { font-size: 13px; line-height: 1.2; }
-        .uni-tag { color: #d4a574; font-weight: 600; font-size: 11px; }
-        .user-handle { color: var(--text-muted); }
-
-        /* Menú Navegación */
-        .nav-section { margin-bottom: 24px; }
-
-        .nav-header {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
-            padding: 0 8px 6px;
-            text-transform: uppercase;
+        .logo-section h2 {
+            color: var(--text-primary);
+            font-family: 'Crimson Pro', serif;
+            font-size: 22px;
+            font-weight: 400;
         }
+
+        .nav-section { margin-bottom: 24px; padding: 0 12px; }
 
         .nav-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 6px 8px;
-            color: var(--text-muted);
+            position: relative;
+            display: flex; align-items: center; gap: 14px;
+            padding: 10px 16px;
+            border-radius: 6px;
+            color: var(--text-secondary);
             text-decoration: none;
-            font-size: 14px;
-            border-radius: 4px;
-            transition: all 0.2s;
-            margin-bottom: 2px;
-        }
-
-        .nav-item:hover {
-            background: var(--hover-item);
-            color: var(--text-main);
-        }
-
-        .nav-item.active {
-            background: #262626;
-            color: var(--text-main);
             font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 4px;
+            transition: all 0.2s;
         }
 
-        .nav-item i { width: 18px; text-align: center; font-size: 13px; }
+        .nav-item:hover { background-color: var(--hover-bg); color: var(--text-primary); }
 
-        /* Icono de cerrar sesión pequeño */
-        .logout-mini {
-            font-size: 11px;
-            color: #E16259;
-            margin-top: 4px;
-            display: block;
-            text-decoration: none;
+        .nav-item.active { background-color: transparent; color: var(--accent-green); }
+
+        .nav-item.active::before {
+            content: ''; position: absolute; left: -12px; top: 50%; transform: translateY(-50%);
+            height: 18px; width: 4px; background-color: var(--accent-green);
+            border-top-right-radius: 4px; border-bottom-right-radius: 4px;
+            box-shadow: 0 0 10px rgba(61, 214, 140, 0.4);
         }
 
-        /* --- CONTENIDO PRINCIPAL --- */
-        .main-content {
-            margin-left: 240px; /* Deja espacio para la sidebar */
-            flex: 1;
-            padding: 60px 80px; /* Mucho aire, como en tu diseño */
-            max-width: 900px; /* Para que el texto no se estire demasiado */
-            width: 100%;
+        .section-label {
+            padding: 8px 24px; font-size: 11px; color: var(--text-muted);
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 10px;
         }
 
-        /* Bloque para contenido específico de cada página */
-        .content-wrapper {
-            animation: fadeIn 0.5s ease;
+        .logout-section {
+            margin-top: auto; padding: 20px 24px; border-top: 1px solid var(--border-subtle);
+        }
+        .logout-section a {
+            color: var(--text-muted); text-decoration: none; font-size: 13px;
+            display: flex; align-items: center; gap: 10px; transition: color 0.2s;
+        }
+        .logout-section a:hover { color: #f87171; }
+
+        /* --- CONTENIDO CENTRAL --- */
+        .main-content { background-color: var(--bg-primary); overflow-y: auto; position: relative; }
+
+        /* --- BARRA DERECHA --- */
+        .sidebar-right {
+            background-color: var(--bg-secondary);
+            padding: 24px 16px;
+            overflow-y: auto;
+            border-left: 1px solid var(--border-subtle);
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        .friends-header {
+            text-transform: uppercase; font-size: 11px; font-weight: 700;
+            color: var(--text-muted); margin-bottom: 20px; letter-spacing: 0.5px;
         }
-        .nav-item.active {
-        background: rgba(212, 165, 116, 0.1); /* Fondo sutil dorado */
-        color: #d4a574; /* Texto naranja/dorado */
-        font-weight: 600;
-        border-left: 3px solid #d4a574; /* Borde naranja a la izquierda */
-    }
 
-    .nav-item.active i {
-        color: #d4a574 !important; /* Forza el color del icono */
-    }
+        .friend-card {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px; border-radius: 8px; cursor: pointer;
+            transition: all 0.2s; margin-bottom: 4px; opacity: 0.6;
+        }
+        .friend-card:hover { background-color: var(--hover-bg); opacity: 1; }
+        .friend-card.online { opacity: 1; }
 
+        .f-avatar-container { position: relative; width: 38px; height: 38px; flex-shrink: 0; }
+        .f-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+        .status-dot {
+            position: absolute; bottom: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%;
+            border: 3px solid var(--bg-secondary); background-color: #636363;
+        }
+        .friend-card.online .status-dot { background-color: var(--accent-green); }
+
+        .f-info { display: flex; flex-direction: column; overflow: hidden; flex: 1; }
+        .f-name { font-weight: 600; font-size: 14px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .f-activity { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .friend-card.online .f-activity.studying { color: var(--accent-green); }
+
+        .add-friend-form { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-subtle); }
+        .add-friend-form input {
+            width: 100%; padding: 10px 12px; background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle); border-radius: 6px;
+            color: var(--text-primary); font-size: 13px; font-family: 'Inter', sans-serif; transition: all 0.2s;
+        }
+        .add-friend-form input:focus { outline: none; border-color: var(--accent-green); background: #222; }
+        .add-friend-form input::placeholder { color: var(--text-muted); }
+        .empty-friends { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+
+        /* --- MINI PERFIL (POPOVER) --- */
+        .mini-profile-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000; }
+        .mini-profile-card {
+            display: none; position: fixed; right: 290px; width: 300px;
+            background: #181818; border: 1px solid var(--border-subtle);
+            border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            z-index: 1001; overflow: hidden; animation: slideIn 0.15s ease-out;
+        }
+        .mp-banner { height: 70px; background: linear-gradient(135deg, var(--accent-green) 0%, #1a5c3d 100%); }
+        .mp-content { padding: 16px; margin-top: -35px; }
+        .mp-avatar {
+            width: 70px; height: 70px; border-radius: 50%; border: 5px solid #181818;
+            object-fit: cover; background: #000;
+        }
+        .mp-content h3 { color: #fff; font-size: 18px; font-weight: 700; margin-top: 8px; margin-bottom: 2px; }
+        .mp-content span { color: var(--accent-green); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+
+        .mp-body {
+            background: #222; border-radius: 8px; padding: 12px; margin-top: 15px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .mp-activity-section { border-top: 1px solid var(--border-subtle); padding-top: 12px; margin-top: 12px; }
+        .mp-activity-section h5 { color: var(--text-muted); font-size: 11px; text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
+        .mp-activity-box { display: flex; align-items: center; gap: 12px; }
+        .mp-activity-text { color: var(--text-primary); font-weight: 500; font-size: 13px; }
+        .mp-activity-time { color: var(--text-muted); font-size: 11px; }
+
+        /* BOTÓN VER PERFIL */
+        .mp-view-profile-btn {
+            display: block; width: 100%; text-align: center;
+            background-color: var(--accent-green); color: #0a0a0a;
+            font-weight: 600; padding: 10px; border-radius: 6px;
+            text-decoration: none; font-size: 13px; margin-top: 15px;
+            transition: background 0.2s;
+        }
+        .mp-view-profile-btn:hover { background-color: #2a9d64; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background-color: #333; border-radius: 3px; }
+
+        @media (max-width: 1024px) { body { grid-template-columns: 240px 1fr; } .sidebar-right { display: none; } }
+        @media (max-width: 768px) { body { grid-template-columns: 1fr; } .sidebar-left { display: none; } }
     </style>
 </head>
 <body>
 
-    <nav class="sidebar">
-        <div class="user-profile">
-            <img src="{{ url_for('static', filename='profile_pics/' + current_user.profile_pic) }}" class="mini-avatar">
-            <div class="user-info">
-                <div><span class="uni-tag">{{ current_user.university }}</span> | {{ current_user.username }}</div>
-                <a href="{{ url_for('logout') }}" class="logout-mini">Cerrar Sesión</a>
-            </div>
+    <nav class="sidebar-left">
+        <div class="logo-section">
+            <h2>Maomao</h2>
         </div>
 
         <div class="nav-section">
             <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
                 <i class="fas fa-home"></i> Inicio
             </a>
-
             <a href="{{ url_for('timer') }}" class="nav-item {% if request.endpoint == 'timer' %}active{% endif %}">
                 <i class="fas fa-clock"></i> Temporizador
             </a>
 
-            <a href="#" class="nav-item">
-                <i class="fas fa-user"></i> Mi Perfil (Beta)
+            {% set is_my_profile_page = (request.endpoint == 'profile' and (not user or user.id == current_user.id)) %}
+
+            <a href="{{ url_for('profile') }}" class="nav-item {% if is_my_profile_page %}active{% endif %}">
+                <i class="fas fa-user"></i> Mi Perfil
             </a>
         </div>
 
+        {% if current_user.courses %}
+        <div class="section-label">Cursos</div>
         <div class="nav-section">
-            <div class="nav-header">Período 26-1</div>
-            <div class="nav-header">Cursos (BETA)</div>
-
             {% for course in current_user.courses %}
-            <a href="#" class="nav-item">
-                <i class="fas fa-book-open" style="font-size: 11px;"></i> {{ course.name }}
-            </a>
+            <div class="nav-item">
+                <i class="fas fa-book"></i> {{ course.name }}
+            </div>
             {% endfor %}
         </div>
-        <div class="advice">
-            <div class="nav-header">Las funciones en beta no estan disponibles </div>
+        {% endif %}
+
+        <div class="logout-section">
+            <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
         </div>
     </nav>
 
@@ -186,5 +231,128 @@
         {% block content %}{% endblock %}
     </main>
 
+    <aside class="sidebar-right">
+        <div class="friends-header">Contactos — {{ current_user.friends.count() }}</div>
+
+        {% if current_user.friends.count() == 0 %}
+            <div class="empty-friends">
+                <i class="fas fa-user-plus"></i>
+                <p>¡Está muy vacío aquí!<br>Agrega amigos para ver qué estudian.</p>
+                <form action="{{ url_for('add_friend') }}" method="POST" autocomplete="off">
+                    <input type="text" name="target_user" placeholder="Añadir por ID..." required autocomplete="new-password">
+                </form>
+            </div>
+        {% else %}
+            {% for friend in current_user.friends %}
+                {% set is_online = friend.is_online() %}
+                <div class="friend-card {{ 'online' if is_online else '' }}"
+                     onclick="showMiniProfile(
+                        '{{ friend.username }}',
+                        '{{ friend.profile_pic }}',
+                        '{{ friend.university }}',
+                        '{{ friend.bio or 'None' }}',
+                        '{{ friend.current_activity if is_online and friend.current_activity else '' }}'
+                     )">
+
+                    <div class="f-avatar-container">
+                        <img src="{{ url_for('static', filename='profile_pics/' + friend.profile_pic) }}" class="f-avatar">
+                        <div class="status-dot"></div>
+                    </div>
+
+                    <div class="f-info">
+                        <span class="f-name">{{ friend.username }}</span>
+                        {% if is_online and friend.current_activity %}
+                            <span class="f-activity studying">{{ friend.current_activity }}</span>
+                        {% elif is_online %}
+                            <span class="f-activity">En línea</span>
+                        {% else %}
+                            <span class="f-activity">Desconectado</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+
+            <form action="{{ url_for('add_friend') }}" method="POST" class="add-friend-form" autocomplete="off">
+                <input type="text" name="target_user" placeholder="Añadir amigo..." required autocomplete="new-password">
+            </form>
+        {% endif %}
+    </aside>
+
+    <div class="mini-profile-overlay" onclick="closeMiniProfile()"></div>
+    <div class="mini-profile-card" id="miniProfile">
+        <div class="mp-banner"></div>
+        <div class="mp-content">
+            <img src="" id="mpImg" class="mp-avatar">
+            <h3 id="mpName"></h3>
+            <span id="mpUni"></span>
+
+            <div class="mp-body">
+                <div id="mpBio" style="font-size:13px; color:#aaa; font-style:italic;"></div>
+
+                <div id="mpActivitySection" class="mp-activity-section" style="display: none;">
+                    <h5>HACIENDO AHORA</h5>
+                    <div class="mp-activity-box">
+                        <i class="fas fa-bolt" style="font-size:24px; color:#d4a574;"></i>
+                        <div>
+                            <div class="mp-activity-text" id="mpActivityText"></div>
+                            <div class="mp-activity-time">En tiempo real</div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#" id="mpViewProfileBtn" class="mp-view-profile-btn">
+                    Ver Perfil Completo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showMiniProfile(name, pic, uni, bio, activity) {
+            document.getElementById('mpName').textContent = name;
+            document.getElementById('mpUni').textContent = uni || 'Estudiante';
+
+            // --- CORRECCIÓN DEL "None" ---
+            // Si bio es 'None' (string) o cadena vacía, mostramos texto por defecto
+            if (!bio || bio === 'None') {
+                document.getElementById('mpBio').textContent = "Este usuario no tiene descripción.";
+                document.getElementById('mpBio').style.color = "#666"; // Color más apagado
+            } else {
+                document.getElementById('mpBio').textContent = bio;
+                document.getElementById('mpBio').style.color = "#aaa"; // Color normal
+            }
+
+            document.getElementById('mpImg').src = "/static/profile_pics/" + pic;
+
+            // Link al perfil
+            document.getElementById('mpViewProfileBtn').href = "/profile/" + name;
+
+            const actSection = document.getElementById('mpActivitySection');
+            if(activity) {
+                actSection.style.display = 'block';
+                document.getElementById('mpActivityText').textContent = activity;
+            } else {
+                actSection.style.display = 'none';
+            }
+
+            const card = document.getElementById('miniProfile');
+            const btn = event.currentTarget;
+            const rect = btn.getBoundingClientRect();
+            // Lógica para que no se salga de la pantalla por abajo
+            let topPos = rect.top;
+            if (topPos + 400 > window.innerHeight) {
+                topPos = window.innerHeight - 420;
+            }
+            card.style.top = topPos + "px";
+
+            document.querySelector('.mini-profile-overlay').style.display = 'block';
+            card.style.display = 'block';
+        }
+
+        function closeMiniProfile() {
+            document.querySelector('.mini-profile-overlay').style.display = 'none';
+            document.getElementById('miniProfile').style.display = 'none';
+        }
+    </script>
 </body>
 </html>
