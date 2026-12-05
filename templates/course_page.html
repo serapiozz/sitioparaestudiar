@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+
+<style>
+    /* LAYOUT DINÁMICO */
+    .course-wrapper {
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* --- EDITOR (IZQUIERDA) --- */
+    .editor-section {
+        flex: 1; /* Ocupa todo el espacio disponible */
+        display: flex;
+        flex-direction: column;
+        padding: 40px;
+        background: var(--bg-primary);
+        transition: margin-right 0.3s ease;
+        overflow-y: auto;
+    }
+
+    .header-row {
+        display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+    }
+    .course-header-title {
+        font-family: 'Crimson Pro', serif; font-size: 38px; font-weight: 600;
+        color: var(--text-primary); margin: 0;
+    }
+
+    /* Botón para abrir sidebar si está cerrado */
+    .btn-toggle-sidebar {
+        background: var(--bg-tertiary); color: var(--text-muted);
+        border: 1px solid var(--border-subtle); padding: 8px 12px;
+        border-radius: 6px; cursor: pointer; font-size: 14px;
+        transition: all 0.2s;
+    }
+    .btn-toggle-sidebar:hover { color: #fff; border-color: #666; }
+
+
+    /* --- QUILL --- */
+    #quill-toolbar { border: none; border-bottom: 1px solid var(--border-subtle); padding: 10px 0; margin-bottom: 20px; }
+    #editor { border: none; font-family: 'Inter', sans-serif; font-size: 16px; color: var(--text-primary); height: 100%; padding-bottom: 50px; }
+    .ql-editor.ql-blank::before { color: var(--text-muted); font-style: italic; }
+    .ql-toolbar button:hover .ql-stroke { stroke: var(--accent-green) !important; }
+    .ql-toolbar .ql-active .ql-stroke { stroke: var(--accent-green) !important; }
+    #save-status { font-size: 12px; color: var(--text-muted); margin-top: 10px; text-align: right; font-style: italic; }
+
+
+    /* --- BARRA LATERAL (DERECHA) --- */
+    .resources-sidebar {
+        width: 340px; /* Un poco más ancho para las tarjetas */
+        background: var(--bg-secondary);
+        border-left: 1px solid var(--border-subtle);
+        display: flex; flex-direction: column;
+        transition: transform 0.3s ease;
+        position: absolute; right: 0; top: 0; bottom: 0; /* Fijo a la derecha */
+        z-index: 10;
+        box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+    }
+
+    /* Clase para ocultar */
+    .resources-sidebar.collapsed {
+        transform: translateX(100%); /* Se mueve fuera de la pantalla */
+    }
+
+    .sidebar-header {
+        padding: 20px; border-bottom: 1px solid var(--border-subtle);
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .sidebar-title { font-weight: 700; color: #fff; font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+    .sidebar-content { padding: 20px; overflow-y: auto; flex: 1; }
+
+    /* Secciones de Links */
+    .link-category { margin-bottom: 30px; }
+    .cat-title {
+        font-size: 11px; color: var(--accent-green); font-weight: 700;
+        text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+    }
+
+    /* --- ESTILOS DE TARJETA DE LINK (PREVIEW) --- */
+    .link-card {
+        display: block;
+        background: #1f1f1f;
+        border: 1px solid #333;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        text-decoration: none;
+        transition: all 0.2s;
+        overflow: hidden;
+        position: relative;
+    }
+    .link-card:hover { border-color: #555; background: #252525; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+    .link-card-content { display: flex; align-items: stretch; height: 70px; }
+
+    /* Imagen lateral */
+    .link-thumb {
+        width: 70px;
+        min-height: 70px;
+        background-color: #151515;
+        background-size: cover;
+        background-position: center;
+        border-right: 1px solid #333;
+        flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .link-fallback-icon { color: #444; font-size: 20px; }
+
+    /* Info Texto */
+    .link-info {
+        padding: 8px 12px;
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .link-title {
+        color: #e0e0e0; font-size: 13px; font-weight: 600;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        margin-bottom: 4px; line-height: 1.2;
+    }
+    .link-desc {
+        color: #888; font-size: 11px; line-height: 1.3;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* Botón borrar flotante */
+    .btn-del-float {
+        position: absolute; top: 5px; right: 5px;
+        color: #aaa; background: rgba(0,0,0,0.6); border-radius: 4px;
+        width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+        font-size: 10px; opacity: 0; transition: opacity 0.2s; z-index: 5;
+    }
+    .link-card:hover .btn-del-float { opacity: 1; }
+    .btn-del-float:hover { background: #ed4245; color: #fff; }
+
+
+    /* Formulario Footer */
+    .sidebar-footer { padding: 20px; border-top: 1px solid var(--border-subtle); background: #111; }
+    .add-form { display: flex; flex-direction: column; gap: 10px; }
+    .form-input, .form-select {
+        background: #222; border: 1px solid #333; padding: 10px; border-radius: 6px;
+        color: #fff; font-size: 12px; outline: none; font-family: 'Inter', sans-serif;
+    }
+    .form-input:focus { border-color: var(--accent-green); background: #2a2a2a; }
+    .btn-add {
+        background: var(--accent-green-dim); color: #fff; border: none; padding: 10px;
+        border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; transition: background 0.2s;
+    }
+    .btn-add:hover { background: var(--accent-green); }
+
+</style>
+
+<div class="course-wrapper">
+
+    <div class="editor-section" id="mainEditor">
+        <div class="header-row">
+            <h1 class="course-header-title">{{ course.name }}</h1>
+
+            <button class="btn-toggle-sidebar" onclick="toggleSidebar()">
+                <i class="fas fa-columns"></i> Recursos
+            </button>
+        </div>
+
+        <div id="quill-toolbar">
+            <span class="ql-formats">
+                <button class="ql-bold"></button>
+                <button class="ql-italic"></button>
+                <button class="ql-underline"></button>
+                <button class="ql-header" value="1"></button>
+                <button class="ql-header" value="2"></button>
+            </span>
+            <span class="ql-formats">
+                <button class="ql-list" value="ordered"></button>
+                <button class="ql-list" value="bullet"></button>
+                <button class="ql-code-block"></button>
+                <button class="ql-image"></button>
+            </span>
+        </div>
+
+        <div id="editor">
+            {{ course.notes | safe if course.notes else default_content | safe }}
+        </div>
+
+        <div id="save-status">Todos los cambios guardados</div>
+    </div>
+
+
+    <div class="resources-sidebar" id="rightSidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-title">Biblioteca del Curso</span>
+            <button onclick="toggleSidebar()" style="background:none; border:none; color:#666; cursor:pointer;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-content">
+
+            <div class="link-category">
+                <div class="cat-title"><i class="fas fa-folder"></i> Material de Clase</div>
+                {% for link in course.links if link.category == 'Material' %}
+                    <div style="position: relative;">
+                        <a href="{{ link.url }}" target="_blank" class="link-card">
+                            <div class="link-card-content">
+                                {% if link.image_url %}
+                                    <div class="link-thumb" style="background-image: url('{{ link.image_url }}');"></div>
+                                {% else %}
+                                    <div class="link-thumb"><i class="fas fa-link link-fallback-icon"></i></div>
+                                {% endif %}
+                                <div class="link-info">
+                                    <div class="link-title">{{ link.title }}</div>
+                                    <div class="link-desc">{{ link.description or 'Sin descripción' }}</div>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('delete_course_link', link_id=link.id) }}" class="btn-del-float" onclick="return confirm('¿Borrar?')"><i class="fas fa-trash"></i></a>
+                    </div>
+                {% else %}
+                    <div style="font-size:11px; color:#555; font-style:italic;">Vacío</div>
+                {% endfor %}
+            </div>
+
+            <div class="link-category">
+                <div class="cat-title"><i class="fas fa-file-alt"></i> Exámenes Pasados</div>
+                {% for link in course.links if link.category == 'Examenes' %}
+                    <div style="position: relative;">
+                        <a href="{{ link.url }}" target="_blank" class="link-card">
+                            <div class="link-card-content">
+                                {% if link.image_url %}
+                                    <div class="link-thumb" style="background-image: url('{{ link.image_url }}');"></div>
+                                {% else %}
+                                    <div class="link-thumb"><i class="fas fa-link link-fallback-icon"></i></div>
+                                {% endif %}
+                                <div class="link-info">
+                                    <div class="link-title">{{ link.title }}</div>
+                                    <div class="link-desc">{{ link.description or 'Sin descripción' }}</div>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('delete_course_link', link_id=link.id) }}" class="btn-del-float" onclick="return confirm('¿Borrar?')"><i class="fas fa-trash"></i></a>
+                    </div>
+                {% else %}
+                    <div style="font-size:11px; color:#555; font-style:italic;">Vacío</div>
+                {% endfor %}
+            </div>
+
+            <div class="link-category">
+                <div class="cat-title"><i class="fas fa-book"></i> Libros</div>
+                {% for link in course.links if link.category == 'Libros' %}
+                    <div style="position: relative;">
+                        <a href="{{ link.url }}" target="_blank" class="link-card">
+                            <div class="link-card-content">
+                                {% if link.image_url %}
+                                    <div class="link-thumb" style="background-image: url('{{ link.image_url }}');"></div>
+                                {% else %}
+                                    <div class="link-thumb"><i class="fas fa-link link-fallback-icon"></i></div>
+                                {% endif %}
+                                <div class="link-info">
+                                    <div class="link-title">{{ link.title }}</div>
+                                    <div class="link-desc">{{ link.description or 'Sin descripción' }}</div>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('delete_course_link', link_id=link.id) }}" class="btn-del-float" onclick="return confirm('¿Borrar?')"><i class="fas fa-trash"></i></a>
+                    </div>
+                {% else %}
+                    <div style="font-size:11px; color:#555; font-style:italic;">Vacío</div>
+                {% endfor %}
+            </div>
+
+             <div class="link-category">
+                <div class="cat-title"><i class="fas fa-link"></i> Recursos Externos</div>
+                {% for link in course.links if link.category == 'Otros' %}
+                    <div style="position: relative;">
+                        <a href="{{ link.url }}" target="_blank" class="link-card">
+                            <div class="link-card-content">
+                                {% if link.image_url %}
+                                    <div class="link-thumb" style="background-image: url('{{ link.image_url }}');"></div>
+                                {% else %}
+                                    <div class="link-thumb"><i class="fas fa-link link-fallback-icon"></i></div>
+                                {% endif %}
+                                <div class="link-info">
+                                    <div class="link-title">{{ link.title }}</div>
+                                    <div class="link-desc">{{ link.description or 'Sin descripción' }}</div>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('delete_course_link', link_id=link.id) }}" class="btn-del-float" onclick="return confirm('¿Borrar?')"><i class="fas fa-trash"></i></a>
+                    </div>
+                {% else %}
+                    <div style="font-size:11px; color:#555; font-style:italic;">Vacío</div>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <div style="font-size:10px; color:#666; margin-bottom:8px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Agregar Recurso</div>
+            <form action="{{ url_for('add_course_link', course_id=course.id) }}" method="POST" class="add-form" autocomplete="off">
+                <input type="text" name="link_title" class="form-input" placeholder="Título (Ej. PDF Clase 1)" required>
+                <input type="url" name="link_url" class="form-input" placeholder="URL (https://...)" required>
+
+                <select name="link_category" class="form-select">
+                    <option value="Material">Material de Clase</option>
+                    <option value="Examenes">Exámenes Pasados</option>
+                    <option value="Libros">Libros</option>
+                    <option value="Otros">Recursos Externos</option>
+                </select>
+
+                <button type="submit" class="btn-add">Guardar</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+<script>
+    // 1. Configurar Quill
+    var quill = new Quill('#editor', {
+        theme: 'snow',
+        modules: { toolbar: '#quill-toolbar' },
+        placeholder: 'Empieza a escribir tus apuntes...'
+    });
+
+    // 2. Lógica Autoguardado
+    let saveTimeout;
+    const statusDiv = document.getElementById('save-status');
+    const courseId = {{ course.id }};
+
+    quill.on('text-change', function(delta, oldDelta, source) {
+        if (source == 'user') {
+            statusDiv.textContent = "Guardando...";
+            statusDiv.style.color = "#e6a23c";
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(function() { saveNotesToServer(); }, 1500);
+        }
+    });
+
+    function saveNotesToServer() {
+        const htmlContent = document.querySelector('#editor .ql-editor').innerHTML;
+        fetch(`/api/save_notes/${courseId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ notes_html: htmlContent })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                statusDiv.textContent = "Todos los cambios guardados";
+                statusDiv.style.color = "var(--text-muted)";
+            }
+        });
+    }
+
+    // 3. Lógica Toggle Sidebar
+    function toggleSidebar() {
+        const sidebar = document.getElementById('rightSidebar');
+        sidebar.classList.toggle('collapsed');
+    }
+</script>
+{% endblock %}

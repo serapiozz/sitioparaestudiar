@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .edit-container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    .edit-card { background: #18191c; border: 1px solid #2f3136; border-radius: 12px; padding: 30px; }
+    .edit-title { color: #fff; font-size: 24px; font-weight: 700; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #2f3136; }
+
+    /* Formulario */
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; color: #b9bbbe; font-size: 13px; font-weight: 600; margin-bottom: 8px; text-transform: uppercase; }
+    .form-input, .form-textarea { width: 100%; background: #202225; border: 1px solid #202225; color: #dcddde; padding: 10px; border-radius: 4px; font-family: 'Inter'; transition: all 0.2s; }
+    .form-input:focus, .form-textarea:focus { border-color: #3dd68c; outline: none; }
+
+    /* Sección Cursos */
+    .courses-section { margin-top: 30px; padding-top: 20px; border-top: 1px solid #2f3136; margin-bottom: 30px; }
+    .courses-manager { background: #202225; padding: 20px; border-radius: 8px; margin-top: 10px; }
+    .course-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #2f3136; }
+    .course-row:last-child { border-bottom: none; }
+
+    .btn-delete { color: #ed4245; font-size: 12px; text-decoration: none; border: 1px solid #ed4245; padding: 4px 10px; border-radius: 4px; transition: all 0.2s; }
+    .btn-delete:hover { background: #ed4245; color: #fff; }
+
+    .btn-add { background: #3dd68c; color: #000; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 13px; }
+
+    /* Botones Acción */
+    .action-buttons { margin-top: 20px; display: flex; gap: 15px; border-top: 1px solid #2f3136; padding-top: 20px; }
+    .btn-save { background: #5865f2; color: #fff; border: none; padding: 12px 24px; border-radius: 4px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-save:hover { background: #4752c4; }
+    .btn-cancel { background: transparent; color: #dcddde; text-decoration: none; padding: 12px 24px; display: flex; align-items: center; }
+    .btn-cancel:hover { text-decoration: underline; }
+
+    /* Contador */
+    .limit-badge {
+        font-size: 12px; padding: 2px 8px; border-radius: 4px;
+        border: 1px solid #444; background: #202225;
+    }
+</style>
+
+<div class="edit-container">
+    <div class="edit-card">
+        <h2 class="edit-title">Editar Perfil</h2>
+
+        <form action="{{ url_for('edit_profile') }}" method="POST" enctype="multipart/form-data" id="profile-form">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label class="form-label">Nombre de Usuario</label>
+                    <input type="text" name="username" class="form-input" value="{{ current_user.username }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Universidad / Institución</label>
+                    <input type="text" name="university" class="form-input" value="{{ current_user.university or '' }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Biografía</label>
+                <textarea name="bio" class="form-textarea" rows="3">{{ current_user.bio or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Cambiar Foto de Perfil</label>
+                <input type="file" name="profile_pic" class="form-input" accept="image/*">
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h3 style="color: #fff; font-size: 16px; margin-bottom: 15px;">Conexiones</h3>
+                <div class="form-group">
+                    <label class="form-label"><i class="fab fa-instagram"></i> Usuario de Instagram (sin @)</label>
+                    <input type="text" name="instagram" class="form-input" value="{{ current_user.instagram or '' }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fab fa-spotify"></i> Enlace de Playlist Spotify</label>
+                    <input type="text" name="spotify" class="form-input" value="{{ current_user.spotify or '' }}">
+                </div>
+            </div>
+        </form>
+
+        <div class="courses-section">
+            <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="color: #fff; font-size: 16px; margin: 0;">Gestionar Cursos</h3>
+
+                <span class="limit-badge" style="color: {% if current_user.courses|length >= 6 %}#ed4245{% else %}#3dd68c{% endif %};">
+                    {{ current_user.courses|length }} / 6
+                </span>
+            </div>
+
+            <div class="courses-manager">
+                {% for course in current_user.courses %}
+                <div class="course-row">
+                    <span style="color: #dcddde;">
+                        {{ course.name }}
+                        <span style="color:#72767d; font-size:12px;">({{ course.total_minutes }} mins)</span>
+                    </span>
+                    <a href="{{ url_for('delete_course', course_id=course.id) }}" class="btn-delete" onclick="return confirm('¿Seguro? Se borrará el progreso de este curso.')">Eliminar</a>
+                </div>
+                {% endfor %}
+
+                {% if current_user.courses|length < 6 %}
+                    <form action="{{ url_for('add_course_profile') }}" method="POST" style="margin-top: 15px; display: flex; gap: 10px;">
+                        <input type="text" name="new_course" class="form-input" placeholder="Nombre del nuevo curso..." required>
+                        <button type="submit" class="btn-add">Agregar</button>
+                    </form>
+                {% else %}
+                    <div style="margin-top: 15px; padding: 10px; background: rgba(237, 66, 69, 0.1); border: 1px solid #ed4245; border-radius: 4px; color: #ed4245; font-size: 13px; text-align: center;">
+                        <i class="fas fa-lock"></i> Límite de cursos alcanzado. Elimina uno para agregar otro.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button type="submit" form="profile-form" class="btn-save">Guardar Cambios</button>
+            <a href="{{ url_for('profile') }}" class="btn-cancel">Cancelar</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

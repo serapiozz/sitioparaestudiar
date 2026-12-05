@@ -2,284 +2,182 @@
 
 {% block content %}
 <style>
-    /* --- CONTENEDOR PRINCIPAL CENTRADO --- */
+    /* --- CONTENEDOR PRINCIPAL --- */
     .timer-wrapper {
+        width: 100%;
+        height: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: flex-start;
-        min-height: 80vh;
-        padding-top: 60px;
-        width: 100%;
-        padding-left: 125px;
+        justify-content: center;
+        overflow: hidden; /* Evita scroll en la página completa */
     }
 
     .timer-container {
         width: 100%;
-        max-width: 700px;
+        max-width: 600px;
+        text-align: center;
+        /* Altura fija relativa para permitir que la lista interna haga scroll */
+        height: 85vh;
+        display: flex;
+        flex-direction: column;
     }
 
-    /* --- DISPLAY SUPERIOR --- */
+    /* --- DISPLAY SUPERIOR (RELOJ) --- */
     .main-display-wrapper {
-        text-align: center;
-        margin-bottom: 70px;
+        flex-shrink: 0; /* Evita que se aplaste */
+        margin-bottom: 20px;
         position: relative;
     }
 
     .big-timer {
         font-family: 'Inter', sans-serif;
         font-variant-numeric: tabular-nums;
-        font-size: 120px;
-        font-weight: 300;
+        font-size: 110px;
+        font-weight: 600;
         color: #E8E8E8;
         line-height: 1;
-        transition: color 0.5s ease;
-        margin-bottom: 16px;
-        letter-spacing: -2px;
+        margin-bottom: 10px;
+        letter-spacing: -3px;
+        transition: color 0.3s ease;
     }
 
     .big-timer.target-reached {
         color: #d4a574;
-        text-shadow: 0 0 30px rgba(212, 165, 116, 0.5);
-        animation: glow 1s ease-in-out infinite alternate;
+        text-shadow: 0 0 30px rgba(212, 165, 116, 0.4);
+        animation: pulse-gold 2s infinite;
     }
 
-    @keyframes glow {
-        from {
-            text-shadow: 0 0 20px rgba(212, 165, 116, 0.5),
-                         0 0 30px rgba(212, 165, 116, 0.3);
-        }
-        to {
-            text-shadow: 0 0 30px rgba(212, 165, 116, 0.8),
-                         0 0 40px rgba(212, 165, 116, 0.5);
-        }
-    }
+    @keyframes pulse-gold { 0% { opacity: 1; } 50% { opacity: 0.8; } 100% { opacity: 1; } }
 
     .active-course-label {
-        color: #787774;
-        font-size: 15px;
-        font-weight: 400;
-        margin-bottom: 30px;
-        height: 20px;
+        color: #888; font-size: 16px; font-weight: 500; margin-bottom: 20px; height: 24px; letter-spacing: 0.5px;
     }
 
-    /* --- INPUT DE META ESTILIZADO --- */
+    /* --- CONTROLES (META Y VOLUMEN) --- */
+    .controls-row {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 10px;
+    }
+
+    /* Input de Meta */
     .target-setter-box {
-        background: transparent;
-        border: 1px solid #2A2A2A;
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 6px 14px;
-        border-radius: 6px;
-        transition: all 0.2s;
+        background: #1a1a1a; border: 1px solid #333; display: inline-flex; align-items: center;
+        gap: 10px; padding: 8px 20px; border-radius: 100px; transition: all 0.2s;
     }
+    .target-setter-box:hover { border-color: #555; }
+    .target-text { color: #888; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
 
-    .target-setter-box:hover {
-        background: rgba(255, 255, 255, 0.02);
-        border-color: #3A3A3A;
-    }
-
-    .target-text {
-        color: #787774;
-        font-size: 13px;
-        font-weight: 400;
-    }
-
-    /* Ocultar las flechas del input number por defecto */
-    input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
-    }
-    input[type=number] {
-        -moz-appearance: textfield;
-    }
+    /* Input Meta sin flechas */
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
 
     .target-input {
-        background: transparent;
-        border: none;
-        border-bottom: 1px solid #3A3A3A;
-        color: #D4D4D4;
-        font-family: 'Inter', sans-serif;
-        width: 35px;
-        text-align: center;
-        font-size: 14px;
-        font-weight: 500;
-        padding-bottom: 2px;
+        background: transparent; border: none; border-bottom: 2px solid #444; color: #d4a574;
+        font-family: 'Inter', sans-serif; width: 45px; text-align: center; font-size: 16px; font-weight: 700;
+        padding-bottom: 2px; transition: border-color 0.2s;
     }
-    .target-input:focus { outline: none; border-color: #787774; }
+    .target-input:focus { outline: none; border-color: #d4a574; }
 
-    /* --- LISTA DE CURSOS --- */
-    .courses-header {
-        text-align: left;
-        padding-bottom: 8px;
-        margin-bottom: 16px;
+    /* Control de Volumen (NUEVO) */
+    .volume-box {
+        background: #1a1a1a; border: 1px solid #333; display: inline-flex; align-items: center;
+        gap: 8px; padding: 8px 15px; border-radius: 100px;
+    }
+    .volume-slider {
+        -webkit-appearance: none; width: 60px; height: 4px; background: #444; border-radius: 2px; outline: none;
+    }
+    .volume-slider::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #d4a574; cursor: pointer;
     }
 
-    .courses-header h3 {
-        font-family: 'Crimson Pro', serif;
-        font-size: 14px;
-        color: #9B9B9B;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .course-item {
+    /* --- LISTA DE CURSOS (MODIFICADA PARA SCROLL) --- */
+    .courses-section {
+        flex: 1; /* Ocupa el espacio restante */
+        overflow: hidden; /* Contiene el scroll interno */
         display: flex;
-        align-items: center;
-        padding: 12px 8px;
-        border-bottom: 1px solid #2A2A2A;
-        transition: background 0.15s ease;
-        margin-bottom: 0;
+        flex-direction: column;
     }
 
-    .course-item:first-child {
-        border-top: 1px solid #2A2A2A;
-    }
+    .courses-header { text-align: left; margin-bottom: 15px; padding-left: 10px; flex-shrink: 0;}
+    .courses-header h3 { font-family: 'Crimson Pro', serif; font-size: 18px; color: #bbb; font-weight: 400; margin: 0;}
 
-    .course-item:hover {
-        background: rgba(255, 255, 255, 0.02);
+    /* Contenedor con Scroll */
+    .course-list-scroll {
+        overflow-y: auto;
+        padding-right: 5px;
+        padding-bottom: 20px;
     }
+    /* Estilos Scrollbar */
+    .course-list-scroll::-webkit-scrollbar { width: 6px; }
+    .course-list-scroll::-webkit-scrollbar-track { background: transparent; }
+    .course-list-scroll::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+    .course-list-scroll::-webkit-scrollbar-thumb:hover { background: #555; }
+
+
+    /* --- ITEMS DE CURSO --- */
+    .course-item {
+        display: flex; align-items: center; padding: 14px 20px; border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03); border: 1px solid transparent;
+        margin-bottom: 8px; transition: all 0.2s ease;
+    }
+    .course-item:hover { background: rgba(255, 255, 255, 0.06); transform: translateX(5px); }
 
     .course-item.active-row {
-        background: rgba(255, 255, 255, 0.03);
-        border-bottom-color: #3A3A3A;
+        background: #222; border-color: rgba(212, 165, 116, 0.3);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
     }
 
-    .course-item.active-row:first-child {
-        border-top-color: #3A3A3A;
-    }
-
-    /* Indicador animado */
-    .recording-dot {
-        width: 6px;
-        height: 6px;
-        background-color: #E16259;
-        border-radius: 50%;
-        display: inline-block;
-        margin-right: 8px;
-        opacity: 0;
-    }
-    .active-row .recording-dot {
-        opacity: 1;
-        animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse {
-        0% { opacity: 1; }
-        50% { opacity: 0.4; }
-        100% { opacity: 1; }
-    }
-
+    /* Botón Play */
     .play-btn {
-        width: 32px;
-        height: 32px;
-        border-radius: 6px;
-        border: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        margin-right: 12px;
-        color: #191919;
-        transition: all 0.2s;
-        font-size: 12px;
+        width: 40px; height: 40px; border-radius: 50%; border: none;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; margin-right: 15px; color: #191919;
+        font-size: 14px; transition: transform 0.2s; flex-shrink: 0;
+        padding-left: 3px; /* Corrección óptica */
     }
-    .play-btn:hover {
-        transform: scale(1.05);
-        opacity: 0.9;
-    }
+    .play-btn:hover { transform: scale(1.1); }
 
-    /* Colores pastel */
-    .bg-red { background-color: #ffadad; }
-    .bg-purple { background-color: #d0bfff; }
-    .bg-green { background-color: #caffbf; }
-    .bg-blue { background-color: #a0c4ff; }
+    /* Colores botones */
+    .bg-red { background-color: #FF8B8B; } .bg-purple { background-color: #B58BFF; }
+    .bg-green { background-color: #8BFFAC; } .bg-blue { background-color: #8BC8FF; }
 
+    /* TEXTOS ALINEADOS */
     .course-info {
-        flex: 1;
-        text-align: left;
+        flex: 1; text-align: left; overflow: hidden; position: relative;
+        display: flex; flex-direction: column; justify-content: center;
+        padding-left: 15px; /* Espacio para el punto */
     }
-    .course-name {
-        font-size: 15px;
-        font-weight: 400;
-        color: #D4D4D4;
-        display: block;
-        margin-bottom: 0;
-    }
-    .course-total {
-        font-size: 13px;
-        color: #787774;
-        font-family: 'Inter', sans-serif;
-        margin-top: 2px;
-        display: block;
-    }
+    .course-name { font-size: 16px; font-weight: 500; color: #e8e8e8; margin-bottom: 2px; display: block; }
+    .course-total { font-size: 12px; color: #777; font-family: 'Inter', sans-serif;}
 
-    /* Botón Terminar sutil */
+    /* Punto de grabación absoluto */
+    .recording-dot {
+        width: 8px; height: 8px; background-color: #E16259; border-radius: 50%;
+        position: absolute; left: 0; top: 6px; opacity: 0;
+    }
+    .active-row .recording-dot { opacity: 1; animation: pulse-red 1.5s infinite; }
+    @keyframes pulse-red { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
     .btn-stop {
-        display: none;
-        background: transparent;
-        border: 1px solid #2A2A2A;
-        color: #787774;
-        padding: 4px 10px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 12px;
-        transition: all 0.15s;
+        display: none; background: transparent; border: 1px solid #444; color: #888;
+        padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px;
+        transition: all 0.2s; flex-shrink: 0;
     }
-    .btn-stop:hover {
-        background: rgba(225, 98, 89, 0.1);
-        color: #E16259;
-        border-color: #E16259;
-    }
+    .btn-stop:hover { background: rgba(225, 98, 89, 0.1); color: #E16259; border-color: #E16259; }
 
-    /* Toast mejorado */
+    /* Toast Notification */
     .toast-notification {
-        position: fixed;
-        bottom: 30px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: linear-gradient(135deg, #d4a574 0%, #b88a5f 100%);
-        color: #0f0f0f;
-        padding: 16px 32px;
-        border-radius: 50px;
-        font-weight: 600;
-        box-shadow: 0 10px 40px rgba(212, 165, 116, 0.4),
-                    0 0 0 1px rgba(255, 255, 255, 0.1);
-        opacity: 0;
-        pointer-events: none;
-        transition: all 0.5s ease;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        z-index: 1000;
-        font-size: 15px;
+        position: fixed; top: 40px; left: 50%; transform: translateX(-50%) translateY(-100px);
+        background: #d4a574; color: #0f0f0f; padding: 12px 30px; border-radius: 50px;
+        font-weight: 600; box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 2000;
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex; align-items: center; gap: 10px;
     }
+    .toast-notification.show { transform: translateX(-50%) translateY(0); }
 
-    .toast-notification.show {
-        opacity: 1;
-        bottom: 50px;
-        animation: shake 0.5s ease-in-out;
-    }
-
-    @keyframes shake {
-        0%, 100% { transform: translateX(-50%) rotate(0deg); }
-        25% { transform: translateX(-50%) rotate(-2deg); }
-        75% { transform: translateX(-50%) rotate(2deg); }
-    }
-
-    /* Responsive - Quitar compensación en móviles */
-    @media (max-width: 768px) {
-        .timer-wrapper {
-            padding-left: 0;
-            padding-top: 40px;
-        }
-
-        .big-timer {
-            font-size: 90px;
-        }
-    }
 </style>
 
 <div class="timer-wrapper">
@@ -289,51 +187,59 @@
             <div class="big-timer" id="mainDisplay">00:00</div>
 
             <div class="active-course-label" id="activeLabel">
-                Selecciona un curso
+                Selecciona un curso para empezar
             </div>
 
-            <div class="target-setter-box">
-                <i class="fas fa-bell" style="color: #787774; font-size: 11px;"></i>
-                <span class="target-text">Avisar a los</span>
-                <input type="number" id="targetInput" class="target-input" value="{{ current_user.settings_focus_minutes }}" min="1" onchange="savePreference()">
-                <span class="target-text">mins</span>
-            </div>
-        </div>
-
-        <div class="courses-header">
-            <h3>Tus Cursos</h3>
-        </div>
-
-        <div class="course-list">
-            {% for course in current_user.courses %}
-            {% set colors = ['bg-red', 'bg-purple', 'bg-green', 'bg-blue'] %}
-            {% set color_class = colors[course.id % 4] %}
-
-            <div class="course-item" id="row-{{ course.id }}">
-                <button class="play-btn {{ color_class }}" onclick="toggleCourse({{ course.id }}, '{{ course.name }}')">
-                    <i class="fas fa-play" id="icon-{{ course.id }}"></i>
-                </button>
-
-                <div class="course-info">
-                    <span class="course-name">
-                        <span class="recording-dot"></span> {{ course.name }}
-                    </span>
-                    <span class="course-total">Acumulado: <span id="total-{{ course.id }}">{{ course.total_minutes }}</span> mins</span>
+            <div class="controls-row">
+                <div class="target-setter-box">
+                    <i class="fas fa-bell" style="color: #666; font-size: 14px;"></i>
+                    <span class="target-text">Meta</span>
+                    <input type="number" id="targetInput" class="target-input" value="{{ current_user.settings_focus_minutes }}" min="1" onchange="savePreference()">
+                    <span class="target-text">min</span>
                 </div>
 
-                <button class="btn-stop" id="stop-btn-{{ course.id }}" onclick="stopAndSave({{ course.id }})">
-                    Terminar
-                </button>
+                <div class="volume-box" title="Volumen de alarma">
+                    <i class="fas fa-volume-up" style="color: #666; font-size: 14px;"></i>
+                    <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="50">
+                </div>
             </div>
-            {% endfor %}
+        </div>
+
+        <div class="courses-section">
+            <div class="courses-header">
+                <h3>Tus Cursos</h3>
+            </div>
+
+            <div class="course-list-scroll">
+                {% for course in current_user.courses %}
+                {% set colors = ['bg-purple', 'bg-green', 'bg-blue', 'bg-red'] %}
+                {% set color_class = colors[course.id % 4] %}
+
+                <div class="course-item" id="row-{{ course.id }}">
+                    <button class="play-btn {{ color_class }}" onclick="toggleCourse({{ course.id }}, '{{ course.name }}')">
+                        <i class="fas fa-play" id="icon-{{ course.id }}"></i>
+                    </button>
+
+                    <div class="course-info">
+                        <span class="recording-dot"></span>
+                        <span class="course-name">{{ course.name }}</span>
+                        <span class="course-total">Acumulado: <span id="total-{{ course.id }}">{{ course.total_minutes }}</span> mins</span>
+                    </div>
+
+                    <button class="btn-stop" id="stop-btn-{{ course.id }}" onclick="stopAndSave({{ course.id }})">
+                        Terminar
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
         </div>
 
     </div>
 </div>
 
 <div class="toast-notification" id="toast">
-    <i class="fas fa-bell"></i>
-    <span>¡Tiempo completado!</span>
+    <i class="fas fa-check-circle"></i>
+    <span>¡Meta Alcanzada!</span>
 </div>
 
 <audio id="alarmSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
@@ -343,31 +249,39 @@
     let activeCourseId = null;
     let elapsedSeconds = 0;
     let targetSeconds = 0;
-    let isRunning = false;
+
+    // --- NUEVO: BANDERA PARA ALARMA (SOLUCIÓN REPETICIÓN) ---
+    let alarmTriggered = false;
+
+    // PERSISTENCIA: Variables desde LocalStorage
+    let savedStartTime = localStorage.getItem('mao_start_time');
+    let savedAccumulated = localStorage.getItem('mao_elapsed_accumulated'); // NUEVO: Para pausa
+    let savedCourseId = localStorage.getItem('mao_course_id');
+    let savedCourseName = localStorage.getItem('mao_course_name');
 
     const mainDisplay = document.getElementById('mainDisplay');
     const activeLabel = document.getElementById('activeLabel');
     const toast = document.getElementById('toast');
     const targetInput = document.getElementById('targetInput');
     const alarmSound = document.getElementById('alarmSound');
+    const volumeSlider = document.getElementById('volumeSlider');
 
-    // Habilitar el audio con la primera interacción del usuario
-    let audioEnabled = false;
-    function enableAudio() {
-        if (!audioEnabled) {
-            alarmSound.load();
-            audioEnabled = true;
-            console.log("Audio habilitado");
-        }
-    }
+    // Inicializar audio y volumen
+    document.addEventListener('click', () => { alarmSound.load(); }, { once: true });
 
-    // Escuchar cualquier click para habilitar audio
-    document.addEventListener('click', enableAudio, { once: true });
+    // Lógica de volumen (Guarda en localStorage para el global)
+    alarmSound.volume = volumeSlider.value / 100;
+    volumeSlider.addEventListener('input', (e) => {
+        alarmSound.volume = e.target.value / 100;
+        localStorage.setItem('mao_alarm_volume', e.target.value);
+    });
 
+    // Inicializar meta
     updateTargetSeconds();
 
     function updateTargetSeconds() {
         targetSeconds = parseInt(targetInput.value) * 60;
+        localStorage.setItem('mao_target_minutes', targetInput.value);
     }
 
     function savePreference() {
@@ -383,151 +297,186 @@
         const h = Math.floor(totalSeconds / 3600);
         const m = Math.floor((totalSeconds % 3600) / 60);
         const s = totalSeconds % 60;
-
         if (h > 0) return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
         return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
     }
 
-    function toggleCourse(courseId, courseName) {
-        if (activeCourseId === courseId) {
-            isRunning ? pauseTimer(courseId) : resumeTimer(courseId);
-            return;
+    // --- RESTAURAR TIMER SI EXISTE (PERSISTENCIA) ---
+    if (savedCourseId) {
+        if (savedStartTime) {
+            // ESTÁ CORRIENDO
+            restoreTimer(parseInt(savedStartTime), savedCourseId, savedCourseName);
+        } else if (savedAccumulated) {
+            // ESTÁ PAUSADO (Restaurar visualmente pero no arrancar)
+            restorePausedState(parseInt(savedAccumulated), savedCourseId, savedCourseName);
         }
-
-        if (activeCourseId !== null) stopAndSave(activeCourseId, false);
-
-        resetUI();
-        activeCourseId = courseId;
-        elapsedSeconds = 0;
-        isRunning = true;
-
-        activeLabel.textContent = "Estudiando: " + courseName;
-        document.getElementById(`row-${courseId}`).classList.add('active-row');
-        document.getElementById(`stop-btn-${courseId}`).style.display = 'block';
-
-        let icon = document.getElementById(`icon-${courseId}`);
-        icon.classList.remove('fa-play');
-        icon.classList.add('fa-pause');
-
-        startInterval();
     }
 
-    function startInterval() {
-        if (activeTimer) clearInterval(activeTimer);
+    function restoreTimer(startTime, courseId, courseName) {
+        resetUI(); // Limpia visualmente
 
+        // Activa fila del curso
+        const row = document.getElementById(`row-${courseId}`);
+        if(row) {
+            row.classList.add('active-row');
+            document.getElementById(`stop-btn-${courseId}`).style.display = 'block';
+            let icon = document.getElementById(`icon-${courseId}`);
+            if(icon) {
+                icon.classList.remove('fa-play');
+                icon.classList.add('fa-pause');
+            }
+            document.querySelector(`#row-${courseId} .play-btn`).style.paddingLeft = '0';
+        }
+
+        activeLabel.textContent = "Estudiando " + courseName;
+        activeCourseId = courseId; // Importante para la lógica interna
+
+        // Resetear bandera de alarma si reiniciamos
+        alarmTriggered = false;
+
+        // Intervalo basado en Timestamp
+        if (activeTimer) clearInterval(activeTimer);
         activeTimer = setInterval(() => {
-            elapsedSeconds++;
+            const now = Date.now();
+            elapsedSeconds = Math.floor((now - startTime) / 1000);
+
             mainDisplay.textContent = formatTime(elapsedSeconds);
             document.title = formatTime(elapsedSeconds) + " - Focus";
 
-            // ALARMA
-            if (elapsedSeconds === targetSeconds) {
-                triggerAlarm();
+            // Enviar heartbeat cada 30s
+            if(elapsedSeconds % 30 === 0) {
+                fetch('/update_status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ activity: "Estudiando " + courseName }) });
             }
 
+            // --- CORRECCIÓN ALARMA REPETITIVA ---
+            if (elapsedSeconds >= targetSeconds && !alarmTriggered) {
+                triggerAlarm();
+                alarmTriggered = true; // Marca que ya sonó para no repetir
+            }
         }, 1000);
-        // 1. En la función 'toggleCourse', guardamos el nombre de la actividad
-        let currentActivityName = "";
-
-        function toggleCourse(courseId, courseName) {
-            // ... tu lógica existente ...
-            currentActivityName = "Estudiando " + courseName; // Guardamos "Estudiando Finanzas"
-            // ...
-            sendHeartbeat(); // Enviamos estado inmediato
-        }
-
-        function pauseTimer(courseId) {
-            // ... tu lógica existente ...
-            currentActivityName = "En pausa (" + activeLabel.textContent.replace("Estudiando: ", "") + ")";
-            sendHeartbeat();
-        }
-
-        // 2. Nueva función para enviar señal al servidor
-        function sendHeartbeat() {
-            if(!currentActivityName) return;
-
-            fetch('/update_status', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ activity: currentActivityName })
-            });
-        }
-
-        // 3. Modifica startInterval para enviar señal cada 60 segundos
-        function startInterval() {
-            if (activeTimer) clearInterval(activeTimer);
-
-            // Enviar señal inicial
-            sendHeartbeat();
-
-            activeTimer = setInterval(() => {
-                elapsedSeconds++;
-                // ... (tu lógica de display y alarma) ...
-
-                // CADA 30 SEGUNDOS: Avisar que sigo vivo y estudiando
-                if(elapsedSeconds % 30 === 0) {
-                    sendHeartbeat();
-                }
-
-            }, 1000);
-        }
     }
 
-    function triggerAlarm() {
-        // 1. Visual
-        mainDisplay.classList.add('target-reached');
-        toast.classList.add('show');
-        setTimeout(() => { toast.classList.remove('show'); }, 5000);
+    function restorePausedState(accumulated, courseId, courseName) {
+        resetUI();
+        activeCourseId = courseId;
+        elapsedSeconds = accumulated;
+        mainDisplay.textContent = formatTime(elapsedSeconds);
+        activeLabel.textContent = "Pausado: " + courseName;
 
-        // 2. Auditiva mejorada
-        // Intentar reproducir el sonido
-        alarmSound.currentTime = 0;
-        const playPromise = alarmSound.play();
-
-        if (playPromise !== undefined) {
-            playPromise
-                .then(() => {
-                    // Sonido iniciado correctamente
-                    console.log("Alarma sonando");
-                    // Detener después de 5 segundos
-                    setTimeout(() => {
-                        alarmSound.pause();
-                        alarmSound.currentTime = 0;
-                    }, 5000);
-                })
-                .catch(error => {
-                    // Si falla (por política de autoplay del navegador)
-                    console.log("No se pudo reproducir automáticamente. Requiere interacción del usuario.");
-                    // Vibración como alternativa (si está disponible)
-                    if ('vibrate' in navigator) {
-                        navigator.vibrate([200, 100, 200, 100, 200]);
-                    }
-                });
+        const row = document.getElementById(`row-${courseId}`);
+        if(row) {
+            row.classList.add('active-row');
+            document.getElementById(`stop-btn-${courseId}`).style.display = 'block';
+            // Icono se queda en play porque está pausado
         }
+        document.title = "Pausado - Focus";
+    }
+
+    function toggleCourse(courseId, courseName) {
+        // Caso 1: Clic en el MISMO curso
+        if (activeCourseId == courseId) {
+            // Si está corriendo -> PAUSAR
+            if (localStorage.getItem('mao_start_time')) {
+                pauseTimer(courseId);
+            } else {
+                // Si está pausado -> REANUDAR
+                resumeTimer(courseId, courseName);
+            }
+            return;
+        }
+
+        // Caso 2: Clic en OTRO curso -> Parar el anterior
+        if (activeCourseId) {
+            stopAndSave(activeCourseId, false);
+        }
+
+        // INICIAR NUEVO
+        const now = Date.now();
+        localStorage.setItem('mao_start_time', now);
+        localStorage.setItem('mao_course_id', courseId);
+        localStorage.setItem('mao_course_name', courseName);
+        localStorage.removeItem('mao_elapsed_accumulated'); // Limpiar residuos
+
+        fetch('/update_status', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ activity: "Estudiando " + courseName })
+        });
+
+        restoreTimer(now, courseId, courseName);
     }
 
     function pauseTimer(courseId) {
-        isRunning = false;
+        // 1. Calcular tiempo real hasta ahora
+        const startStr = localStorage.getItem('mao_start_time');
+        if(!startStr) return;
+
+        const currentElapsed = Math.floor((Date.now() - parseInt(startStr)) / 1000);
+
+        // 2. Guardar acumulado y borrar start_time (ESTADO PAUSA)
+        localStorage.setItem('mao_elapsed_accumulated', currentElapsed);
+        localStorage.removeItem('mao_start_time');
+
+        // 3. Detener intervalo visual
         clearInterval(activeTimer);
-        document.getElementById(`icon-${courseId}`).classList.replace('fa-pause', 'fa-play');
-        activeLabel.textContent = "En pausa";
-        document.title = "Pausa - Focus";
+
+        // 4. Actualizar UI a Pausa
+        const row = document.getElementById(`row-${courseId}`);
+        const icon = document.getElementById(`icon-${courseId}`);
+        if(icon) {
+            icon.classList.remove('fa-pause');
+            icon.classList.add('fa-play');
+        }
+        if(row) row.querySelector('.play-btn').style.paddingLeft = '3px';
+
+        activeLabel.textContent = "Pausado";
+        fetch('/update_status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ activity: "En pausa" }) });
     }
 
-    function resumeTimer(courseId) {
-        isRunning = true;
-        document.getElementById(`icon-${courseId}`).classList.replace('fa-play', 'fa-pause');
-        activeLabel.textContent = "Estudiando...";
-        startInterval();
+    function resumeTimer(courseId, courseName) {
+        // 1. Recuperar acumulado
+        const accumulated = parseInt(localStorage.getItem('mao_elapsed_accumulated') || '0');
+
+        // 2. Calcular NUEVO start_time ficticio (Ahora - Acumulado)
+        const newStartTime = Date.now() - (accumulated * 1000);
+
+        localStorage.setItem('mao_start_time', newStartTime);
+        localStorage.removeItem('mao_elapsed_accumulated'); // Ya no estamos en pausa
+
+        restoreTimer(newStartTime, courseId, courseName);
     }
 
     function stopAndSave(courseId, reload = true) {
+        // Calcular total (venga de start o de pausa)
+        let minutesStudied = 0;
+        const startStr = localStorage.getItem('mao_start_time');
+        const accStr = localStorage.getItem('mao_elapsed_accumulated');
+
+        if (startStr) {
+            const elapsed = Math.floor((Date.now() - parseInt(startStr)) / 1000);
+            minutesStudied = Math.floor(elapsed / 60);
+        } else if (accStr) {
+            minutesStudied = Math.floor(parseInt(accStr) / 60);
+        }
+
+        // LIMPIAR TODO
+        localStorage.removeItem('mao_start_time');
+        localStorage.removeItem('mao_course_id');
+        localStorage.removeItem('mao_course_name');
+        localStorage.removeItem('mao_elapsed_accumulated');
+
         clearInterval(activeTimer);
-        isRunning = false;
+        activeTimer = null;
+        activeCourseId = null;
+        alarmTriggered = false; // Resetear alarma
 
-        let minutesStudied = Math.floor(elapsedSeconds / 60);
+        fetch('/update_status', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ activity: "" })
+        });
 
-        if (minutesStudied < 1 && elapsedSeconds < 60) {
+        if (minutesStudied < 1) {
             if(reload) {
                 resetUI();
                 mainDisplay.textContent = "00:00";
@@ -556,14 +505,26 @@
         });
     }
 
+    function triggerAlarm() {
+        mainDisplay.classList.add('target-reached');
+        toast.classList.add('show');
+        setTimeout(() => { toast.classList.remove('show'); }, 5000);
+
+        alarmSound.currentTime = 0;
+        alarmSound.play().catch(e => console.log("Audio bloqueado por navegador"));
+    }
+
     function resetUI() {
         document.querySelectorAll('.course-item').forEach(el => el.classList.remove('active-row'));
-        document.querySelectorAll('.play-btn i').forEach(el => el.classList.replace('fa-pause', 'fa-play'));
+        document.querySelectorAll('.play-btn').forEach(btn => {
+            btn.style.paddingLeft = '3px';
+            const icon = btn.querySelector('i');
+            if(icon) icon.classList.replace('fa-pause', 'fa-play');
+        });
         document.querySelectorAll('.btn-stop').forEach(el => el.style.display = 'none');
 
         mainDisplay.classList.remove('target-reached');
-        activeLabel.textContent = "Selecciona un curso";
-        activeCourseId = null;
+        activeLabel.textContent = "Selecciona un curso para empezar";
         document.title = "Focus";
     }
 </script>

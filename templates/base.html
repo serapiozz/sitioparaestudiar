@@ -6,9 +6,10 @@
     <title>Maomao | {{ current_user.username }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#3dd68c">
     <style>
-        /* ... (TUS ESTILOS CSS ANTERIORES SE MANTIENEN IGUAL) ... */
+        /* --- TUS ESTILOS ORIGINALES (NO SE TOCAN) --- */
         :root {
             --bg-primary: #0a0a0a;
             --bg-secondary: #141414;
@@ -20,6 +21,7 @@
             --accent-green-dim: #2a9d64;
             --border-subtle: #252525;
             --hover-bg: rgba(255, 255, 255, 0.03);
+            --danger-red: #E16259;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -46,13 +48,16 @@
             padding: 0 24px 24px 24px;
             border-bottom: 1px solid var(--border-subtle);
             margin-bottom: 20px;
+            display: flex;
+            align-items: center;
         }
 
-        .logo-section h2 {
-            color: var(--text-primary);
-            font-family: 'Crimson Pro', serif;
-            font-size: 22px;
-            font-weight: 400;
+        /* ESTILO DEL LOGO */
+        .sidebar-logo {
+            width: 90px;
+            height: auto;
+            display: block;
+            object-fit: contain;
         }
 
         .nav-section { margin-bottom: 24px; padding: 0 12px; }
@@ -71,9 +76,7 @@
         }
 
         .nav-item:hover { background-color: var(--hover-bg); color: var(--text-primary); }
-
         .nav-item.active { background-color: transparent; color: var(--accent-green); }
-
         .nav-item.active::before {
             content: ''; position: absolute; left: -12px; top: 50%; transform: translateY(-50%);
             height: 18px; width: 4px; background-color: var(--accent-green);
@@ -108,9 +111,37 @@
 
         .friends-header {
             text-transform: uppercase; font-size: 11px; font-weight: 700;
-            color: var(--text-muted); margin-bottom: 20px; letter-spacing: 0.5px;
+            color: var(--text-muted); margin-bottom: 12px; letter-spacing: 0.5px;
+            display: flex; justify-content: space-between; align-items: center;
         }
 
+        /* --- ESTILOS DE SOLICITUDES --- */
+        .request-card {
+            background: #1f1f1f;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .req-user-info {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+        }
+
+        .req-actions {
+            display: flex; gap: 8px;
+        }
+
+        .btn-req {
+            flex: 1; border: none; padding: 6px; border-radius: 4px;
+            font-size: 11px; font-weight: 600; cursor: pointer; color: #fff;
+            transition: opacity 0.2s;
+        }
+        .btn-accept { background-color: var(--accent-green-dim); }
+        .btn-decline { background-color: #333; color: #aaa; }
+        .btn-req:hover { opacity: 0.9; }
+
+        /* Tarjetas de Amigos */
         .friend-card {
             display: flex; align-items: center; gap: 12px;
             padding: 10px; border-radius: 8px; cursor: pointer;
@@ -123,8 +154,9 @@
         .f-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
         .status-dot {
-            position: absolute; bottom: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%;
-            border: 3px solid var(--bg-secondary); background-color: #636363;
+            position: absolute; bottom: -2px; right: -2px; width: 14px; height: 14px;
+            border-radius: 50%; border: 3px solid var(--bg-secondary); background-color: #636363;
+            transition: background-color 0.3s;
         }
         .friend-card.online .status-dot { background-color: var(--accent-green); }
 
@@ -143,7 +175,19 @@
         .add-friend-form input::placeholder { color: var(--text-muted); }
         .empty-friends { text-align: center; padding: 40px 20px; color: var(--text-muted); }
 
-        /* --- MINI PERFIL (POPOVER) --- */
+        /* Mensajes Flash (Toast) */
+        .flash-messages {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 2000; display: flex; flex-direction: column; gap: 10px;
+        }
+        .flash-msg {
+            background: #333; color: #fff; padding: 10px 20px; border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); font-size: 13px; border: 1px solid #444;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Mini Perfil */
         .mini-profile-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000; }
         .mini-profile-card {
             display: none; position: fixed; right: 290px; width: 300px;
@@ -153,25 +197,15 @@
         }
         .mp-banner { height: 70px; background: linear-gradient(135deg, var(--accent-green) 0%, #1a5c3d 100%); }
         .mp-content { padding: 16px; margin-top: -35px; }
-        .mp-avatar {
-            width: 70px; height: 70px; border-radius: 50%; border: 5px solid #181818;
-            object-fit: cover; background: #000;
-        }
+        .mp-avatar { width: 70px; height: 70px; border-radius: 50%; border: 5px solid #181818; object-fit: cover; background: #000; }
         .mp-content h3 { color: #fff; font-size: 18px; font-weight: 700; margin-top: 8px; margin-bottom: 2px; }
         .mp-content span { color: var(--accent-green); font-size: 12px; font-weight: 600; text-transform: uppercase; }
-
-        .mp-body {
-            background: #222; border-radius: 8px; padding: 12px; margin-top: 15px;
-            border: 1px solid var(--border-subtle);
-        }
-
+        .mp-body { background: #222; border-radius: 8px; padding: 12px; margin-top: 15px; border: 1px solid var(--border-subtle); }
         .mp-activity-section { border-top: 1px solid var(--border-subtle); padding-top: 12px; margin-top: 12px; }
         .mp-activity-section h5 { color: var(--text-muted); font-size: 11px; text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
         .mp-activity-box { display: flex; align-items: center; gap: 12px; }
         .mp-activity-text { color: var(--text-primary); font-weight: 500; font-size: 13px; }
         .mp-activity-time { color: var(--text-muted); font-size: 11px; }
-
-        /* BOTÓN VER PERFIL */
         .mp-view-profile-btn {
             display: block; width: 100%; text-align: center;
             background-color: var(--accent-green); color: #0a0a0a;
@@ -185,15 +219,479 @@
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-thumb { background-color: #333; border-radius: 3px; }
 
-        @media (max-width: 1024px) { body { grid-template-columns: 240px 1fr; } .sidebar-right { display: none; } }
-        @media (max-width: 768px) { body { grid-template-columns: 1fr; } .sidebar-left { display: none; } }
+        /* --- ESTILOS PARA EL TIMER FLOTANTE GLOBAL --- */
+        .global-timer-float {
+            position: fixed;
+            bottom: 20px;
+            right: 295px; /* Al lado del sidebar derecho */
+            background: #181818;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 12px 20px;
+            display: none; /* Se activa con JS */
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.6);
+            z-index: 999;
+            transition: all 0.3s ease;
+            width: 200px;
+        }
+
+        .gt-info { display: flex; flex-direction: column; overflow: hidden; }
+        .gt-course { font-size: 11px; font-weight: 600; color: #aaa; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .gt-time {
+            font-family: 'Inter', sans-serif; font-variant-numeric: tabular-nums;
+            font-size: 20px; color: var(--accent-green); font-weight: 700; line-height: 1.1;
+        }
+
+        .gt-btn-stop {
+            background: transparent; border: 1px solid #444; color: #888;
+            width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; transition: all 0.2s; flex-shrink: 0;
+        }
+        .gt-btn-stop:hover { background: rgba(225, 98, 89, 0.1); color: #E16259; border-color: #E16259; }
+
+        /* ======================================== */
+        /* ESTILOS MÓVILES - INTERFAZ EXCLUSIVA */
+        /* ======================================== */
+
+        /* Header móvil superior */
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 12px 16px;
+            z-index: 999;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mobile-header-logo {
+            height: 32px;
+            width: auto;
+        }
+
+        .mobile-header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .mobile-icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 20px;
+            padding: 8px;
+            cursor: pointer;
+            transition: color 0.2s;
+            position: relative;
+        }
+
+        .mobile-icon-btn:active {
+            color: var(--accent-green);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--accent-green);
+            color: #000;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Panel deslizable lateral para menú y amigos */
+        .mobile-panel-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1500;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .mobile-panel {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 85%;
+            max-width: 320px;
+            background: var(--bg-secondary);
+            z-index: 1501;
+            overflow-y: auto;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-panel.right {
+            left: auto;
+            right: 0;
+            transform: translateX(100%);
+        }
+
+        .mobile-panel.open {
+            transform: translateX(0);
+        }
+
+        .mobile-panel-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+            z-index: 10;
+        }
+
+        .mobile-panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mobile-panel-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .mobile-panel-close:active {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .mobile-panel-content {
+            padding: 20px;
+        }
+
+        /* Navegación en panel móvil */
+        .mobile-menu-section {
+            margin-bottom: 24px;
+        }
+
+        .mobile-menu-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            padding: 0 8px;
+        }
+
+        .mobile-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+        }
+
+        .mobile-menu-item:active {
+            background-color: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .mobile-menu-item.active {
+            background-color: rgba(61, 214, 140, 0.1);
+            color: var(--accent-green);
+        }
+
+        .mobile-menu-item i {
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Solicitudes y amigos en móvil */
+        .mobile-requests-section {
+            margin-bottom: 24px;
+        }
+
+        .mobile-section-header {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            padding: 0 8px;
+        }
+
+        .mobile-section-header.highlight {
+            color: var(--accent-green);
+        }
+
+        /* Ajustes del contenido principal en móvil */
+        @media (max-width: 768px) {
+            body {
+                grid-template-columns: 1fr;
+                padding-top: 60px;
+                padding-bottom: 70px;
+            }
+
+            .sidebar-left,
+            .sidebar-right {
+                display: none;
+            }
+
+            .mobile-bottom-nav,
+            .mobile-header {
+                display: flex;
+            }
+
+            .main-content {
+                height: calc(100vh - 130px);
+                overflow-y: auto;
+            }
+
+            .global-timer-float {
+                bottom: 80px;
+                right: 20px;
+                left: 20px;
+                width: auto;
+            }
+
+            .mini-profile-card {
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                width: calc(100% - 40px);
+                max-width: 360px;
+                top: 50%;
+                margin-top: -200px;
+            }
+
+            .flash-messages {
+                top: 70px;
+                left: 20px;
+                right: 20px;
+                transform: none;
+            }
+
+            .flash-msg {
+                width: 100%;
+            }
+        }
+
+        /* Tablet responsive */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            body {
+                grid-template-columns: 240px 1fr;
+            }
+
+            .sidebar-right {
+                display: none;
+            }
+
+            .global-timer-float {
+                right: 20px;
+            }
+        }
     </style>
 </head>
 <body>
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-msg">{{ message }}</div>
+                {% endfor %}
+            </div>
+            <script>
+                setTimeout(() => {
+                    const msgs = document.querySelector('.flash-messages');
+                    if(msgs) msgs.style.display = 'none';
+                }, 4000);
+            </script>
+        {% endif %}
+    {% endwith %}
+
+    <!-- HEADER MÓVIL -->
+    <header class="mobile-header">
+        <img src="{{ url_for('static', filename='logo_maomao.png') }}" alt="Maomao" class="mobile-header-logo">
+        <div class="mobile-header-actions">
+            <button class="mobile-icon-btn" onclick="toggleMobilePanel('friends')">
+                <i class="fas fa-user-friends"></i>
+                {% if current_user.received_requests %}
+                <span class="notification-badge">{{ current_user.received_requests|length }}</span>
+                {% endif %}
+            </button>
+            <button class="mobile-icon-btn" onclick="toggleMobilePanel('menu')">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- PANEL MÓVIL - MENÚ -->
+    <div id="mobilePanelOverlay" class="mobile-panel-overlay" onclick="closeMobilePanels()"></div>
+
+    <div id="mobileMenuPanel" class="mobile-panel">
+        <div class="mobile-panel-header">
+            <span class="mobile-panel-title">Menú</span>
+            <button class="mobile-panel-close" onclick="closeMobilePanels()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="mobile-panel-content">
+            <div class="mobile-menu-section">
+                <a href="{{ url_for('dashboard') }}" class="mobile-menu-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+                <a href="{{ url_for('timer') }}" class="mobile-menu-item {% if request.endpoint == 'timer' %}active{% endif %}">
+                    <i class="fas fa-clock"></i> Temporizador
+                </a>
+                {% set is_my_profile_page = (request.endpoint == 'profile' and (not user or user.id == current_user.id)) %}
+                <a href="{{ url_for('profile') }}" class="mobile-menu-item {% if is_my_profile_page %}active{% endif %}">
+                    <i class="fas fa-user"></i> Mi Perfil
+                </a>
+                <a href="{{ url_for('recap') }}" class="nav-item">
+                    <i class="fas fa-camera"></i> Mi Resumen
+                </a>
+            </div>
+
+            {% if current_user.courses %}
+            <div class="mobile-menu-section">
+                <div class="mobile-menu-label">Cursos</div>
+                {% for course in current_user.courses %}
+                <a href="{{ url_for('view_course', course_id=course.id) }}"
+                    class="mobile-menu-item {% if request.endpoint == 'view_course' and request.view_args.course_id == course.id %}active{% endif %}">
+                    <i class="fas fa-book"></i> {{ course.name }}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="mobile-menu-section" style="padding-top: 20px; border-top: 1px solid var(--border-subtle);">
+                <a href="{{ url_for('logout') }}" class="mobile-menu-item" style="color: var(--danger-red);">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL MÓVIL - AMIGOS -->
+    <div id="mobileFriendsPanel" class="mobile-panel right">
+        <div class="mobile-panel-header">
+            <span class="mobile-panel-title">Contactos</span>
+            <button class="mobile-panel-close" onclick="closeMobilePanels()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="mobile-panel-content">
+            {% if current_user.received_requests %}
+            <div class="mobile-requests-section">
+                <div class="mobile-section-header highlight">
+                    Solicitudes — {{ current_user.received_requests|length }}
+                </div>
+                {% for req in current_user.received_requests %}
+                <div class="request-card">
+                    <div class="req-user-info">
+                        <img src="{{ url_for('static', filename='profile_pics/' + req.sender.profile_pic) }}"
+                             style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                        <span style="font-size: 13px; font-weight: 600; color: #fff;">{{ req.sender.username }}</span>
+                    </div>
+                    <div class="req-actions">
+                        <a href="{{ url_for('accept_request', req_id=req.id) }}" class="btn-req btn-accept">Aceptar</a>
+                        <a href="{{ url_for('decline_request', req_id=req.id) }}" class="btn-req btn-decline">Rechazar</a>
+                    </div>
+                </div>
+                {% endfor %}
+                <div style="margin-bottom: 20px; border-bottom: 1px solid var(--border-subtle);"></div>
+            </div>
+            {% endif %}
+
+            <div class="mobile-section-header">Amigos — {{ current_user.friends.count() }}</div>
+
+            <div id="mobile-friends-list">
+                {% if current_user.friends.count() == 0 %}
+                    <div class="empty-friends">
+                        <i class="fas fa-user-plus"></i>
+                        <p>Agrega amigos para ver qué estudian.</p>
+                    </div>
+                {% else %}
+                    {% for friend in current_user.friends %}
+                        {% set is_online = friend.is_online() %}
+
+                        <div id="mobile-friend-card-{{ friend.username }}"
+                             class="friend-card {{ 'online' if is_online else '' }}"
+                             onclick="showMiniProfile(
+                                '{{ friend.username }}',
+                                '{{ friend.profile_pic }}',
+                                '{{ friend.university }}',
+                                '{{ friend.bio or 'None' }}',
+                                '{{ friend.current_activity if is_online and friend.current_activity else '' }}'
+                             )">
+
+                            <div class="f-avatar-container">
+                                <img src="{{ url_for('static', filename='profile_pics/' + friend.profile_pic) }}" class="f-avatar">
+                                <div class="status-dot"></div>
+                            </div>
+
+                            <div class="f-info">
+                                <span class="f-name">{{ friend.username }}</span>
+                                <span id="mobile-activity-text-{{ friend.username }}"
+                                      class="f-activity {{ 'studying' if is_online and friend.current_activity else '' }}">
+                                    {% if is_online and friend.current_activity %}
+                                        {{ friend.current_activity }}
+                                    {% elif is_online %}
+                                        En línea
+                                    {% else %}
+                                        Desconectado
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <form action="{{ url_for('send_request') }}" method="POST" class="add-friend-form" autocomplete="off">
+                <input type="text" name="target_user" placeholder="Enviar solicitud a..." required autocomplete="new-password">
+            </form>
+        </div>
+    </div>
+
+    <!-- SIDEBAR IZQUIERDA DESKTOP -->
     <nav class="sidebar-left">
         <div class="logo-section">
-            <h2>Maomao</h2>
+            <img src="{{ url_for('static', filename='logo_maomao.png') }}" alt="Maomao Logo" class="sidebar-logo">
         </div>
 
         <div class="nav-section">
@@ -205,9 +703,11 @@
             </a>
 
             {% set is_my_profile_page = (request.endpoint == 'profile' and (not user or user.id == current_user.id)) %}
-
             <a href="{{ url_for('profile') }}" class="nav-item {% if is_my_profile_page %}active{% endif %}">
                 <i class="fas fa-user"></i> Mi Perfil
+            </a>
+            <a href="{{ url_for('recap') }}" class="nav-item">
+                <i class="fas fa-camera"></i> Mi Resumen
             </a>
         </div>
 
@@ -215,9 +715,10 @@
         <div class="section-label">Cursos</div>
         <div class="nav-section">
             {% for course in current_user.courses %}
-            <div class="nav-item">
-                <i class="fas fa-book"></i> {{ course.name }}
-            </div>
+            <a href="{{ url_for('view_course', course_id=course.id) }}"
+                class="nav-item {% if request.endpoint == 'view_course' and request.view_args.course_id == course.id %}active{% endif %}">
+                    <i class="fas fa-book"></i> {{ course.name }}
+            </a>
             {% endfor %}
         </div>
         {% endif %}
@@ -231,51 +732,79 @@
         {% block content %}{% endblock %}
     </main>
 
+    <!-- SIDEBAR DERECHA DESKTOP -->
     <aside class="sidebar-right">
+
+        {% if current_user.received_requests %}
+            <div class="friends-header" style="color: var(--accent-green);">
+                Solicitudes — {{ current_user.received_requests|length }}
+            </div>
+
+            {% for req in current_user.received_requests %}
+            <div class="request-card">
+                <div class="req-user-info">
+                    <img src="{{ url_for('static', filename='profile_pics/' + req.sender.profile_pic) }}"
+                         style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                    <span style="font-size: 13px; font-weight: 600; color: #fff;">{{ req.sender.username }}</span>
+                </div>
+                <div class="req-actions">
+                    <a href="{{ url_for('accept_request', req_id=req.id) }}" class="btn-req btn-accept">Aceptar</a>
+                    <a href="{{ url_for('decline_request', req_id=req.id) }}" class="btn-req btn-decline">Rechazar</a>
+                </div>
+            </div>
+            {% endfor %}
+            <div style="margin-bottom: 20px; border-bottom: 1px solid var(--border-subtle);"></div>
+        {% endif %}
+
+
         <div class="friends-header">Contactos — {{ current_user.friends.count() }}</div>
 
-        {% if current_user.friends.count() == 0 %}
-            <div class="empty-friends">
-                <i class="fas fa-user-plus"></i>
-                <p>¡Está muy vacío aquí!<br>Agrega amigos para ver qué estudian.</p>
-                <form action="{{ url_for('add_friend') }}" method="POST" autocomplete="off">
-                    <input type="text" name="target_user" placeholder="Añadir por ID..." required autocomplete="new-password">
-                </form>
-            </div>
-        {% else %}
-            {% for friend in current_user.friends %}
-                {% set is_online = friend.is_online() %}
-                <div class="friend-card {{ 'online' if is_online else '' }}"
-                     onclick="showMiniProfile(
-                        '{{ friend.username }}',
-                        '{{ friend.profile_pic }}',
-                        '{{ friend.university }}',
-                        '{{ friend.bio or 'None' }}',
-                        '{{ friend.current_activity if is_online and friend.current_activity else '' }}'
-                     )">
-
-                    <div class="f-avatar-container">
-                        <img src="{{ url_for('static', filename='profile_pics/' + friend.profile_pic) }}" class="f-avatar">
-                        <div class="status-dot"></div>
-                    </div>
-
-                    <div class="f-info">
-                        <span class="f-name">{{ friend.username }}</span>
-                        {% if is_online and friend.current_activity %}
-                            <span class="f-activity studying">{{ friend.current_activity }}</span>
-                        {% elif is_online %}
-                            <span class="f-activity">En línea</span>
-                        {% else %}
-                            <span class="f-activity">Desconectado</span>
-                        {% endif %}
-                    </div>
+        <div id="friends-list-container">
+            {% if current_user.friends.count() == 0 %}
+                <div class="empty-friends">
+                    <i class="fas fa-user-plus"></i>
+                    <p>Agrega amigos para ver qué estudian.</p>
                 </div>
-            {% endfor %}
+            {% else %}
+                {% for friend in current_user.friends %}
+                    {% set is_online = friend.is_online() %}
 
-            <form action="{{ url_for('add_friend') }}" method="POST" class="add-friend-form" autocomplete="off">
-                <input type="text" name="target_user" placeholder="Añadir amigo..." required autocomplete="new-password">
-            </form>
-        {% endif %}
+                    <div id="friend-card-{{ friend.username }}"
+                         class="friend-card {{ 'online' if is_online else '' }}"
+                         onclick="showMiniProfile(
+                            '{{ friend.username }}',
+                            '{{ friend.profile_pic }}',
+                            '{{ friend.university }}',
+                            '{{ friend.bio or 'None' }}',
+                            '{{ friend.current_activity if is_online and friend.current_activity else '' }}'
+                         )">
+
+                        <div class="f-avatar-container">
+                            <img src="{{ url_for('static', filename='profile_pics/' + friend.profile_pic) }}" class="f-avatar">
+                            <div class="status-dot"></div>
+                        </div>
+
+                        <div class="f-info">
+                            <span class="f-name">{{ friend.username }}</span>
+                            <span id="activity-text-{{ friend.username }}"
+                                  class="f-activity {{ 'studying' if is_online and friend.current_activity else '' }}">
+                                {% if is_online and friend.current_activity %}
+                                    {{ friend.current_activity }}
+                                {% elif is_online %}
+                                    En línea
+                                {% else %}
+                                    Desconectado
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <form action="{{ url_for('send_request') }}" method="POST" class="add-friend-form" autocomplete="off">
+            <input type="text" name="target_user" placeholder="Enviar solicitud a..." required autocomplete="new-password">
+        </form>
     </aside>
 
     <div class="mini-profile-overlay" onclick="closeMiniProfile()"></div>
@@ -307,46 +836,246 @@
         </div>
     </div>
 
+    <audio id="globalAlarm" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+    <div id="globalTimerFloat" class="global-timer-float">
+        <div class="gt-info">
+            <span id="gtCourseName" class="gt-course">Curso</span>
+            <span id="gtTime" class="gt-time">00:00</span>
+        </div>
+        <button onclick="stopGlobalTimerFromFloat()" class="gt-btn-stop" title="Detener y Guardar">
+            <i class="fas fa-stop"></i>
+        </button>
+    </div>
+
     <script>
+        // --- FUNCIONES MÓVILES ---
+        function toggleMobilePanel(type) {
+            const overlay = document.getElementById('mobilePanelOverlay');
+            const menuPanel = document.getElementById('mobileMenuPanel');
+            const friendsPanel = document.getElementById('mobileFriendsPanel');
+
+            if (type === 'menu') {
+                if (menuPanel.classList.contains('open')) {
+                    closeMobilePanels();
+                } else {
+                    friendsPanel.classList.remove('open');
+                    menuPanel.classList.add('open');
+                    overlay.style.display = 'block';
+                }
+            } else if (type === 'friends') {
+                if (friendsPanel.classList.contains('open')) {
+                    closeMobilePanels();
+                } else {
+                    menuPanel.classList.remove('open');
+                    friendsPanel.classList.add('open');
+                    overlay.style.display = 'block';
+                }
+            }
+        }
+
+        function closeMobilePanels() {
+            const overlay = document.getElementById('mobilePanelOverlay');
+            const menuPanel = document.getElementById('mobileMenuPanel');
+            const friendsPanel = document.getElementById('mobileFriendsPanel');
+
+            menuPanel.classList.remove('open');
+            friendsPanel.classList.remove('open');
+            overlay.style.display = 'none';
+        }
+
+        // --- 1. LÓGICA DEL TIMER FLOTANTE + ALARMA GLOBAL ---
+        const globalFloat = document.getElementById('globalTimerFloat');
+        const gtTime = document.getElementById('gtTime');
+        const gtCourseName = document.getElementById('gtCourseName');
+        const globalAlarm = document.getElementById('globalAlarm');
+        let alarmPlayed = false;
+
+        function checkGlobalTimer() {
+            // Revisamos memoria
+            const startStr = localStorage.getItem('mao_start_time');
+            const accStr = localStorage.getItem('mao_elapsed_accumulated');
+            const courseName = localStorage.getItem('mao_course_name');
+            const targetMin = localStorage.getItem('mao_target_minutes');
+            const storedVol = localStorage.getItem('mao_alarm_volume');
+
+            // Configurar volumen (si no existe, usa 50% por defecto)
+            if(storedVol) {
+                globalAlarm.volume = storedVol / 100;
+            } else {
+                globalAlarm.volume = 0.5;
+            }
+
+            // Si estamos en la página del timer, ocultamos el flotante
+            if (window.location.pathname.includes('/timer')) {
+                globalFloat.style.display = 'none';
+                return;
+            }
+
+            // Calculamos tiempo actual
+            let elapsed = 0;
+            let isActive = false;
+
+            if (startStr) {
+                // Corriendo
+                elapsed = Math.floor((Date.now() - parseInt(startStr)) / 1000);
+                isActive = true;
+            } else if (accStr) {
+                // Pausado (mostramos el flotante también para que sepan que hay algo pendiente)
+                elapsed = parseInt(accStr);
+                isActive = true;
+            }
+
+            if (isActive && courseName) {
+                const h = Math.floor(elapsed / 3600);
+                const m = Math.floor((elapsed % 3600) / 60);
+                const s = elapsed % 60;
+                let timeStr = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                if (h > 0) timeStr = `${h}:${timeStr}`;
+
+                gtCourseName.textContent = courseName + (startStr ? "" : " (Pausado)");
+                gtTime.textContent = timeStr;
+
+                // Color normal o Rojo si se pasó el tiempo
+                if (targetMin && elapsed >= parseInt(targetMin)*60) {
+                    gtTime.style.color = "#E16259"; // Rojo
+                    gtTime.textContent = "¡TIEMPO!";
+                } else {
+                    gtTime.style.color = startStr ? "var(--accent-green)" : "#aaa"; // Verde o Gris
+                }
+
+                globalFloat.style.display = 'flex';
+                document.title = timeStr + " - " + courseName;
+
+                // --- ALARMA GLOBAL CORREGIDA ---
+                // Solo suena si está corriendo (startStr existe)
+                if (startStr && targetMin) {
+                    const targetSec = parseInt(targetMin) * 60;
+                    if (elapsed >= targetSec && !alarmPlayed) {
+                        console.log("Intentando sonar alarma global...");
+                        globalAlarm.play().catch(e => console.log("Click requerido para audio (navegador bloqueó autoplay)"));
+                        alarmPlayed = true; // Evita loop
+                    }
+                }
+
+            } else {
+                globalFloat.style.display = 'none';
+                if (!window.location.pathname.includes('/timer')) {
+                    document.title = "Maomao | {{ current_user.username }}";
+                }
+                alarmPlayed = false;
+            }
+        }
+        setInterval(checkGlobalTimer, 1000);
+        checkGlobalTimer();
+
+        function stopGlobalTimerFromFloat() {
+            const courseId = localStorage.getItem('mao_course_id');
+            const startStr = localStorage.getItem('mao_start_time');
+            const accStr = localStorage.getItem('mao_elapsed_accumulated');
+
+            if (!courseId || (!startStr && !accStr)) return;
+
+            let minutesStudied = 0;
+            if (startStr) {
+                const elapsed = Math.floor((Date.now() - parseInt(startStr)) / 1000);
+                minutesStudied = Math.floor(elapsed / 60);
+            } else if (accStr) {
+                minutesStudied = Math.floor(parseInt(accStr) / 60);
+            }
+
+            // Limpiar memoria
+            localStorage.removeItem('mao_start_time');
+            localStorage.removeItem('mao_course_id');
+            localStorage.removeItem('mao_course_name');
+            localStorage.removeItem('mao_elapsed_accumulated');
+            globalFloat.style.display = 'none';
+
+            // Actualizar servidor
+            fetch('/update_status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ activity: "" }) });
+
+            if (minutesStudied >= 1) {
+                fetch('/update_time', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ course_id: courseId, minutes: minutesStudied }),
+                }).then(() => {
+                    alert("Sesión terminada y guardada.");
+                    window.location.reload();
+                });
+            } else {
+                alert("Sesión menor a 1 minuto no guardada.");
+                window.location.reload();
+            }
+        }
+
+        // --- SCRIPTS ORIGINALES DE AMIGOS Y MINI PERFIL ---
+        function updateFriendsStatus() {
+            fetch('/api/friends')
+                .then(response => response.json())
+                .then(friendsData => {
+                    friendsData.forEach(friend => {
+                        // Desktop
+                        const card = document.getElementById(`friend-card-${friend.username}`);
+                        const activitySpan = document.getElementById(`activity-text-${friend.username}`);
+
+                        // Mobile
+                        const mobileCard = document.getElementById(`mobile-friend-card-${friend.username}`);
+                        const mobileActivitySpan = document.getElementById(`mobile-activity-text-${friend.username}`);
+
+                        const updateCard = (cardEl, actEl) => {
+                            if (cardEl && actEl) {
+                                if (friend.is_online) cardEl.classList.add('online');
+                                else cardEl.classList.remove('online');
+
+                                let newText = "Desconectado";
+                                if (friend.is_online) newText = friend.current_activity ? friend.current_activity : "En línea";
+                                actEl.textContent = newText;
+
+                                if (friend.is_online && friend.current_activity) actEl.classList.add('studying');
+                                else actEl.classList.remove('studying');
+
+                                const bioSafe = friend.bio ? friend.bio.replace(/'/g, "\\'") : 'None';
+                                cardEl.setAttribute('onclick', `showMiniProfile('${friend.username}','${friend.profile_pic}','${friend.university}','${bioSafe}','${friend.is_online ? (friend.current_activity || '') : ''}')`);
+                            }
+                        };
+
+                        updateCard(card, activitySpan);
+                        updateCard(mobileCard, mobileActivitySpan);
+                    });
+                }).catch(e=>{});
+        }
+        setInterval(updateFriendsStatus, 15000);
+
+        setInterval(function() {
+            fetch('/update_status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ activity: null }) });
+        }, 60000);
+
         function showMiniProfile(name, pic, uni, bio, activity) {
             document.getElementById('mpName').textContent = name;
             document.getElementById('mpUni').textContent = uni || 'Estudiante';
-
-            // --- CORRECCIÓN DEL "None" ---
-            // Si bio es 'None' (string) o cadena vacía, mostramos texto por defecto
-            if (!bio || bio === 'None') {
-                document.getElementById('mpBio').textContent = "Este usuario no tiene descripción.";
-                document.getElementById('mpBio').style.color = "#666"; // Color más apagado
-            } else {
-                document.getElementById('mpBio').textContent = bio;
-                document.getElementById('mpBio').style.color = "#aaa"; // Color normal
-            }
-
+            document.getElementById('mpBio').textContent = (!bio || bio === 'None') ? "Sin descripción" : bio;
             document.getElementById('mpImg').src = "/static/profile_pics/" + pic;
-
-            // Link al perfil
             document.getElementById('mpViewProfileBtn').href = "/profile/" + name;
-
             const actSection = document.getElementById('mpActivitySection');
-            if(activity) {
-                actSection.style.display = 'block';
-                document.getElementById('mpActivityText').textContent = activity;
-            } else {
-                actSection.style.display = 'none';
-            }
+            if(activity) { actSection.style.display = 'block'; document.getElementById('mpActivityText').textContent = activity; }
+            else { actSection.style.display = 'none'; }
 
             const card = document.getElementById('miniProfile');
-            const btn = event.currentTarget;
-            const rect = btn.getBoundingClientRect();
-            // Lógica para que no se salga de la pantalla por abajo
-            let topPos = rect.top;
-            if (topPos + 400 > window.innerHeight) {
-                topPos = window.innerHeight - 420;
+
+            // En móvil, centrar siempre
+            if (window.innerWidth <= 768) {
+                card.style.display = 'block';
+            } else {
+                // Desktop: posicionar según el botón clickeado
+                const btn = event.currentTarget;
+                const rect = btn.getBoundingClientRect();
+                let topPos = rect.top;
+                if (topPos + 400 > window.innerHeight) topPos = window.innerHeight - 420;
+                card.style.top = topPos + "px";
+                card.style.display = 'block';
             }
-            card.style.top = topPos + "px";
 
             document.querySelector('.mini-profile-overlay').style.display = 'block';
-            card.style.display = 'block';
         }
 
         function closeMiniProfile() {

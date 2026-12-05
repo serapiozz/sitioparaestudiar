@@ -2,188 +2,222 @@
 
 {% block content %}
 <style>
-    /* Estilos específicos solo para el dashboard */
-    .dashboard-wrapper {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 80px 40px;
-    }
+    /* --- ESTILOS GENERALES DEL DASHBOARD --- */
+    .dashboard-wrapper { max-width: 1000px; margin: 0 auto; padding: 80px 40px; }
 
-    .hero-section {
-        margin-bottom: 50px;
-    }
-
+    .hero-section { margin-bottom: 50px; }
     .hero-greeting {
-        font-family: 'Crimson Pro', serif;
-        font-size: 48px;
-        font-weight: 400;
-        margin-bottom: 8px;
-        color: #E8E8E8;
-        letter-spacing: -0.5px;
+        font-family: 'Crimson Pro', serif; font-size: 48px; font-weight: 400;
+        margin-bottom: 8px; color: #E8E8E8; letter-spacing: -0.5px;
     }
-
     .hero-subtitle {
-        font-family: 'Crimson Pro', serif;
-        font-size: 18px;
-        color: #787774;
-        font-weight: 400;
-        margin-bottom: 0;
+        font-family: 'Crimson Pro', serif; font-size: 18px; color: #787774;
+        font-weight: 400; margin-bottom: 0;
     }
 
-    .stats-container {
-        margin-top: 48px;
+    .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; margin-top: 48px; }
+    .stats-title { font-size: 14px; color: #9B9B9B; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
+
+    /* --- LISTA DE CURSOS --- */
+    .courses-list { display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; border: 1px solid #2A2A2A;}
+    .course-stat {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 16px; background: #151515; border-bottom: 1px solid #2A2A2A;
+        transition: background 0.15s ease; cursor: pointer; text-decoration: none;
+    }
+    .course-stat:hover { background: rgba(255, 255, 255, 0.04); }
+    .course-stat:last-child { border-bottom: none; }
+
+    .course-left { display: flex; align-items: center; gap: 12px; }
+    .course-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #191919; flex-shrink: 0; }
+
+    .bg-red { background-color: #ffadad; } .bg-purple { background-color: #d0bfff; }
+    .bg-green { background-color: #caffbf; } .bg-blue { background-color: #a0c4ff; }
+    .bg-yellow { background-color: #ffd6a5; } .bg-pink { background-color: #ffc6ff; }
+
+    .course-name { font-size: 15px; color: #D4D4D4; font-weight: 400; }
+    .course-time { color: #787774; font-family: 'Inter', sans-serif; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+
+    /* --- GRID DE RECURSOS (PREVIEWS) MEJORADO --- */
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); /* Un poco más anchas */
+        gap: 20px;
     }
 
-    .stats-title {
-        font-size: 14px;
-        color: #9B9B9B;
-        margin-bottom: 12px;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
+    .link-card {
+        display: block;
+        background: #151515;
+        border: 1px solid #2A2A2A;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.2s;
+        overflow: hidden;
+        position: relative;
+    }
+    .link-card:hover {
+        border-color: #555;
+        background: #1f1f1f;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.4);
     }
 
-    .courses-list {
+    /* Aumentamos altura a 100px para que el título respire */
+    .link-card-content { display: flex; align-items: stretch; height: 100px; }
+
+    /* Imagen lateral cuadrada */
+    .link-thumb {
+        width: 100px; min-height: 100px;
+        background-color: #000;
+        background-size: cover; background-position: center;
+        border-right: 1px solid #2A2A2A;
+        flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .link-fallback-icon { color: #444; font-size: 28px; }
+
+    /* Info Texto con mejor distribución */
+    .link-info {
+        padding: 12px 14px;
+        flex: 1;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
+        justify-content: space-between; /* Distribuye espacio arriba y abajo */
     }
 
-    .course-stat {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 8px;
-        border-bottom: 1px solid #2A2A2A;
-        transition: background 0.15s ease;
-        cursor: default;
+    /* Contenedor superior (Badge + Título + Desc) */
+    .link-top-info {
+        display: flex; flex-direction: column; gap: 4px; /* Espacio entre elementos */
     }
 
-    .course-stat:hover {
-        background: rgba(255, 255, 255, 0.02);
+    .link-category-badge {
+        font-size: 10px; font-weight: 800; text-transform: uppercase;
+        color: #43b581; letter-spacing: 0.5px;
     }
 
-    .course-stat:first-child {
-        border-top: 1px solid #2A2A2A;
+    .link-title {
+        color: #E8E8E8; font-size: 14px; font-weight: 600;
+        line-height: 1.3;
+        /* Permitir 2 líneas máximo */
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        white-space: normal; /* Importante para que salte de línea */
     }
 
-    .course-left {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+    .link-desc {
+        color: #888; font-size: 12px; line-height: 1.3;
+        /* Limitar a 1 línea para no saturar */
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-top: 2px;
     }
 
-    .course-icon {
-        width: 22px;
-        height: 22px;
-        border-radius: 4px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-        font-weight: 600;
-        color: #191919;
-        flex-shrink: 0;
+    .link-course-name {
+        font-size: 11px; color: #555;
+        display: flex; align-items: center; gap: 5px;
+        margin-top: auto; /* Empujar hacia abajo del todo */
+        font-weight: 500;
     }
 
-    /* Colores pastel minimalistas */
-    .bg-red { background-color: #ffadad; }
-    .bg-purple { background-color: #d0bfff; }
-    .bg-green { background-color: #caffbf; }
-    .bg-blue { background-color: #a0c4ff; }
-    .bg-yellow { background-color: #ffd6a5; }
-    .bg-pink { background-color: #ffc6ff; }
-
-    .course-name {
-        font-size: 15px;
-        color: #D4D4D4;
-        font-weight: 400;
-    }
-
-    .course-time {
-        color: #787774;
-        font-family: 'Inter', sans-serif;
-        font-size: 14px;
-        font-weight: 400;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: 80px 20px;
-    }
-
-    .empty-state-icon {
-        font-size: 32px;
-        margin-bottom: 16px;
-        opacity: 0.2;
-        color: #787774;
-    }
-
-    .empty-state-text {
-        font-size: 15px;
-        color: #787774;
-        margin-bottom: 0;
-    }
+    /* Empty States */
+    .empty-state { text-align: center; padding: 40px 20px; border: 1px dashed #2A2A2A; border-radius: 8px; margin-top: 10px;}
+    .empty-state-text { font-size: 14px; color: #787774; margin-bottom: 0; }
 
     @media (max-width: 768px) {
-        .dashboard-wrapper {
-            padding: 60px 24px;
-        }
-
-        .hero-greeting {
-            font-size: 40px;
-        }
-
-        .hero-subtitle {
-            font-size: 16px;
-        }
+        .dashboard-wrapper { padding: 60px 24px; }
+        .hero-greeting { font-size: 40px; }
+        .resources-grid { grid-template-columns: 1fr; }
     }
 </style>
 
 <div class="dashboard-wrapper">
+
     <div class="hero-section">
-        <h1 class="hero-greeting">Bienvenido</h1>
-        <p class="hero-subtitle">¿Continuamos donde lo dejamos?</p>
+    {% set greeting_word = 'Bienvenida' if current_user.gender == 'F' else 'Bienvenido' %}
+    {% set display_name = current_user.name if current_user.name else current_user.username %}
+
+    <h1 class="hero-greeting">{{ greeting_word }}, {{ display_name }}</h1>
+    <p class="hero-subtitle">Tu centro de control de estudios.</p>
     </div>
 
-    <div class="stats-container">
-        <p class="stats-title">Tiempo de estudio</p>
+    <div class="section-header">
+        <i class="far fa-clock" style="color: #666; font-size: 14px;"></i>
+        <h3 class="stats-title">Cursos Activos</h3>
+    </div>
 
-        {% if current_user.courses %}
-            <div class="courses-list">
-                {% for course in current_user.courses %}
-                    {% set colors = ['bg-red', 'bg-purple', 'bg-green', 'bg-blue', 'bg-yellow', 'bg-pink'] %}
-                    {% set color_class = colors[loop.index0 % 6] %}
+    {% if recent_courses %}
+        <div class="courses-list">
+            {% for course in recent_courses %}
+                {% set colors = ['bg-red', 'bg-purple', 'bg-green', 'bg-blue', 'bg-yellow', 'bg-pink'] %}
+                {% set color_class = colors[course.id % 6] %}
 
-                    <div class="course-stat">
-                        <div class="course-left">
-                            <div class="course-icon {{ color_class }}">
-                                {{ course.name[0]|upper }}
-                            </div>
-                            <span class="course-name">{{ course.name }}</span>
+                <a href="{{ url_for('view_course', course_id=course.id) }}" class="course-stat">
+                    <div class="course-left">
+                        <div class="course-icon {{ color_class }}">
+                            {{ course.name[0]|upper }}
                         </div>
-
-                        <span class="course-time">
-                            {% set hrs = course.total_minutes // 60 %}
-                            {% set mins = course.total_minutes % 60 %}
-
-                            {% if hrs > 0 %}
-                                {{ hrs }}h {{ mins }}m
-                            {% else %}
-                                {{ mins }}m
-                            {% endif %}
-                        </span>
+                        <span class="course-name">{{ course.name }}</span>
                     </div>
-                {% endfor %}
-            </div>
+
+                    <span class="course-time">
+                        {% set hrs = course.total_minutes // 60 %}
+                        {% set mins = course.total_minutes % 60 %}
+                        {% if hrs > 0 %}{{ hrs }}h {{ mins }}m{% else %}{{ mins }}m{% endif %}
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="empty-state-text">No hay cursos activos.</p>
+        </div>
+    {% endif %}
+
+
+    <div class="section-header" style="margin-top: 50px;">
+        <i class="fas fa-layer-group" style="color: #666; font-size: 14px;"></i>
+        <h3 class="stats-title">Recursos Agregados Recientemente</h3>
+    </div>
+
+    <div class="resources-grid">
+        {% if recent_links %}
+            {% for link in recent_links %}
+                <a href="{{ link.url }}" target="_blank" class="link-card">
+                    <div class="link-card-content">
+                        {% if link.image_url %}
+                            <div class="link-thumb" style="background-image: url('{{ link.image_url }}');"></div>
+                        {% else %}
+                            <div class="link-thumb" style="background-color: #202020;"><i class="fas fa-link link-fallback-icon"></i></div>
+                        {% endif %}
+
+                        <div class="link-info">
+                            <div class="link-top-info">
+                                <span class="link-category-badge">{{ link.category }}</span>
+                                <div class="link-title" title="{{ link.title }}">{{ link.title }}</div>
+                                <div class="link-desc">{{ link.description or 'Haz clic para ver este recurso.' }}</div>
+                            </div>
+
+                            <div class="link-course-name">
+                                <i class="fas fa-book" style="font-size:9px; color:#666;"></i> {{ link.course.name }}
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
         {% else %}
-            <div class="empty-state">
-                <div class="empty-state-icon">
-                    <i class="fas fa-book-open"></i>
-                </div>
-                <p class="empty-state-text">No tienes cursos registrados aún</p>
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div style="font-size: 24px; color: #444; margin-bottom: 10px;"><i class="fas fa-plus-circle"></i></div>
+                <p class="empty-state-text">Aún no has guardado recursos o enlaces.</p>
+                <p style="font-size: 12px; color: #666;">Entra a un curso y agrega enlaces para verlos aquí.</p>
             </div>
         {% endif %}
     </div>
+
 </div>
 {% endblock %}

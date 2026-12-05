@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+    /* --- FUENTES --- */
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Manrope:wght@400;600;800&display=swap');
+
+    :root {
+        --font-serif: 'Nyght Serif', 'Fraunces', serif;
+        --font-sans: 'POI Carbonic', 'Manrope', sans-serif;
+    }
+
+    .recap-wrapper {
+        display: flex; flex-direction: column; align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: #0a0a0a;
+        min-height: 90vh;
+        overflow-x: hidden; /* Evita scroll horizontal si la imagen es muy grande */
+    }
+
+    /* --- EL LIENZO (CANVAS) --- */
+    .recap-canvas {
+        position: relative;
+        /* TAMAÑO REAL HD (No tocar) */
+        width: 1080px;
+        height: 1920px;
+
+        /* IMAGEN DE FONDO */
+        background-image: url("{{ url_for('static', filename='recap_bg.jpg') }}");
+        background-size: cover;
+        background-position: center;
+
+        /* SIN BORDES REDONDEADOS (Rectangular) */
+        border-radius: 0;
+        box-shadow: 0 0 50px rgba(0,0,0,0.5);
+
+        /* ZOOM VISUAL PARA PANTALLA */
+        /* Esto solo afecta cómo lo ves tú, no cómo se descarga */
+        transform-origin: top center;
+        transform: scale(0.3);
+
+        /* Ajuste de márgenes para que el espacio vacío del zoom no moleste */
+        margin-bottom: -1300px;
+    }
+
+    /* --- TEXTOS --- */
+    .text-element { position: absolute; color: #FDFDFD; line-height: 1; z-index: 10; }
+
+    /* 1. NOMBRE */
+    .user-name {
+        top: 280px;
+        left: 80px;
+        right: 80px;
+        font-family: var(--font-serif);
+        font-size: 150px;
+        font-style: italic;
+        font-weight: 800;
+        letter-spacing: -4px;
+        color: #FDFDFD;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* 2. FECHA */
+    .date-range {
+        top: 480px; left: 90px;
+        font-family: var(--font-sans);
+        font-size: 65px;
+        font-weight: 600;
+    }
+
+    /* 3. MINUTOS TOTALES */
+    .total-group { top: 600px; left: 85px; display: flex; align-items: baseline; gap: 20px; }
+    .total-number {
+        font-family: var(--font-serif);
+        font-size: 170px;
+        font-weight: 700;
+        line-height: 0.8;
+    }
+    .total-label {
+        font-family: var(--font-sans);
+        font-size: 60px;
+        font-weight: 600;
+        color: #FDFDFD;
+        opacity: 0.9;
+        margin-left: 10px;
+    }
+
+    /* 4. LISTA DE CURSOS */
+    .courses-container {
+        top: 920px; left: 90px; right: 90px;
+        display: flex; flex-direction: column;
+    }
+
+    .courses-title {
+        font-family: var(--font-sans);
+        font-size: 55px; font-weight: 700;
+        margin-bottom: 60px;
+        color: #FDFDFD;
+    }
+
+    .course-row {
+        display: flex; justify-content: space-between; align-items: baseline;
+        margin-bottom: 45px;
+        padding-bottom: 10px;
+        /* Línea divisoria muy sutil */
+        border-bottom: 2px solid rgba(255,255,255,0.1);
+    }
+
+    .course-name {
+        font-family: var(--font-serif);
+        font-size: 80px;
+        font-weight: 700;
+        letter-spacing: -3px;
+        max-width: 65%;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .course-time {
+        font-family: var(--font-sans);
+        font-size: 50px;
+        font-weight: 600;
+        color: #FDFDFD;
+        opacity: 0.9;
+    }
+
+    /* 5. FOOTER CENTRADO */
+    .footer-text {
+        bottom: 120px; left: 0; width: 100%;
+        text-align: center;
+        font-family: var(--font-sans);
+        font-size: 34px; opacity: 0.9; letter-spacing: 1px;
+    }
+
+    /* BOTÓN */
+    .btn-download {
+        margin-top: 50px; z-index: 50;
+        background: var(--accent-green); color: #0a0a0a;
+        border: none; padding: 15px 40px; border-radius: 50px;
+        font-family: 'Inter', sans-serif; font-weight: 700; font-size: 16px;
+        cursor: pointer; box-shadow: 0 10px 30px rgba(61, 214, 140, 0.3);
+    }
+
+    /* Ajustes visuales para móvil (solo afecta la vista web, no la descarga) */
+    @media (max-width: 768px) {
+        .recap-canvas { transform: scale(0.28); margin-bottom: -1350px; margin-top: -80px; }
+        .btn-download { width: 80%; }
+    }
+</style>
+
+<div class="recap-wrapper">
+
+    <div class="recap-canvas" id="recapTarget">
+
+        <div class="text-element user-name">{{ current_user.name|title }}</div>
+        <div class="text-element date-range">{{ date_str }}</div>
+
+        <div class="text-element total-group">
+            <span class="total-number">{{ minutes }}</span>
+            <span class="total-label">minutos</span>
+        </div>
+
+        <div class="text-element courses-container">
+            <div class="courses-title">Resumen de Cursos</div>
+
+            {% for name, mins in courses %}
+            <div class="course-row">
+                <span class="course-name">{{ name }}</span>
+                <span class="course-time">{{ mins }} minutos</span>
+            </div>
+            {% else %}
+            <div class="course-row" style="border:none;">
+                <span class="course-name" style="font-size:60px; opacity:0.5;">Sin actividad</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-element footer-text">
+            /{{ current_user.username }} en maomao
+        </div>
+    </div>
+
+    <button class="btn-download" onclick="downloadRecap()">
+        <i class="fas fa-download"></i> Descargar Imagen
+    </button>
+</div>
+
+<script>
+    function downloadRecap() {
+        const element = document.getElementById("recapTarget");
+        const btn = document.querySelector('.btn-download');
+        const originalText = btn.innerHTML;
+
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+
+        html2canvas(element, {
+            scale: 1, // Captura 1:1 (Pixel Perfect)
+            useCORS: true, // Permite cargar la imagen de fondo
+            logging: false,
+            // Forzamos el tamaño exacto HD
+            width: 1080,
+            height: 1920,
+            windowWidth: 1080,
+            windowHeight: 1920,
+
+            // TRUCO MAESTRO:
+            // "onclone" nos permite modificar el elemento JUSTO ANTES de la foto.
+            // Aquí le quitamos el "zoom" (scale 0.3) para que la foto salga
+            // a tamaño real (gigante y nítida) y sin recortar márgenes.
+            onclone: (clonedDoc) => {
+                const clone = clonedDoc.getElementById("recapTarget");
+
+                // Quitamos el escalado visual
+                clone.style.transform = "none";
+                // Reseteamos márgenes para que no salga movida
+                clone.style.margin = "0";
+                clone.style.top = "0";
+                clone.style.left = "0";
+            }
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'MaoMao_Resumen.jpg'; // Descarga como JPG
+            link.href = canvas.toDataURL("image/jpeg", 0.9); // Calidad 90%
+            link.click();
+            btn.innerHTML = originalText;
+        }).catch(err => {
+            console.error("Error:", err);
+            alert("Hubo un error al generar la imagen.");
+            btn.innerHTML = originalText;
+        });
+    }
+</script>
+{% endblock %}
